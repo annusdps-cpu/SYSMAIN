@@ -48,6 +48,8 @@ function androidCompatCss(): Plugin {
 export default defineConfig(() => {
   const rootDir = import.meta.dirname;
   return {
+    // Relative asset URLs so the bundle works from an Android asset directory.
+    base: './',
     plugins: [
       react(),
       tailwindcss(),
