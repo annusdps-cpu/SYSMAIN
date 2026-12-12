@@ -181,10 +181,14 @@ export const FloatingWindowOverlay: React.FC = () => {
                 className="flex items-center justify-between px-gutter-sm py-1 rounded-sm"
               >
                 <span className="font-body text-label-sm text-on-surface-variant">
-                  RAM
+                  {telemetry.ramUsedGb !== null ? 'RAM' : 'HEAP'}
                 </span>
                 <span className="font-mono text-mono-md text-on-surface">
-                  {telemetry.ramUsedGb.toFixed(1)} GB
+                  {telemetry.ramUsedGb !== null
+                    ? `${telemetry.ramUsedGb.toFixed(1)} GB`
+                    : telemetry.selfRamMb !== null
+                      ? `${telemetry.selfRamMb} MB`
+                      : '—'}
                 </span>
               </div>
             )}
@@ -209,7 +213,7 @@ export const FloatingWindowOverlay: React.FC = () => {
                 TEMP
               </span>
               <span className="font-mono text-mono-md text-on-surface">
-                {formatTemp(telemetry.batteryTempC, 0)}
+                {formatTemp(telemetry.batteryTempC ?? telemetry.cpuTempC, 0)}
               </span>
             </div>
             {floatingPrefs.showBattery && (
@@ -218,10 +222,14 @@ export const FloatingWindowOverlay: React.FC = () => {
                 className="flex items-center justify-between px-gutter-sm py-1 rounded-sm"
               >
                 <span className="font-body text-label-sm text-on-surface-variant">
-                  PWR
+                  {telemetry.batteryWatts !== null ? 'PWR' : 'BAT'}
                 </span>
                 <span className="font-mono text-mono-md text-warning">
-                  {telemetry.batteryWatts.toFixed(1)}W
+                  {telemetry.batteryWatts !== null
+                    ? `${telemetry.batteryWatts.toFixed(1)}W`
+                    : telemetry.batteryPct !== null
+                      ? `${telemetry.batteryPct}%`
+                      : '—'}
                 </span>
               </div>
             )}
@@ -245,7 +253,11 @@ export const FloatingWindowOverlay: React.FC = () => {
               <>
                 <span className="font-mono text-mono-sm text-outline-variant">|</span>
                 <span className="font-mono text-mono-sm text-on-surface">
-                  {Math.round(telemetry.ramUsedGb)}GB
+                  {telemetry.ramUsedGb !== null
+                    ? `${Math.round(telemetry.ramUsedGb)}GB`
+                    : telemetry.selfRamMb !== null
+                      ? `${Math.round(telemetry.selfRamMb)}MB`
+                      : '—'}
                 </span>
               </>
             )}
@@ -259,13 +271,17 @@ export const FloatingWindowOverlay: React.FC = () => {
             )}
             <span className="font-mono text-mono-sm text-outline-variant">|</span>
             <span className="font-mono text-mono-sm text-on-surface">
-              {formatTemp(telemetry.batteryTempC, 0)}
+              {formatTemp(telemetry.batteryTempC ?? telemetry.cpuTempC, 0)}
             </span>
             {floatingPrefs.showBattery && (
               <>
                 <span className="font-mono text-mono-sm text-outline-variant">|</span>
                 <span className="font-mono text-mono-sm text-warning">
-                  {telemetry.batteryWatts.toFixed(1)}W
+                  {telemetry.batteryWatts !== null
+                    ? `${telemetry.batteryWatts.toFixed(1)}W`
+                    : telemetry.batteryPct !== null
+                      ? `${telemetry.batteryPct}%`
+                      : '—'}
                 </span>
               </>
             )}

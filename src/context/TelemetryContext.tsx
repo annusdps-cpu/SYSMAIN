@@ -4,6 +4,7 @@ import React, {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
 } from 'react';
 import type {
@@ -11,14 +12,57 @@ import type {
   FloatingPrefs,
   LargeFileItem,
   MainTab,
+  NativeBridgePayload,
   NetUnit,
   OperationMode,
   PermissionItem,
   ProcessItem,
+  StorageAppItem,
   TelemetrySnapshot,
   TempUnit,
   ThemePreference,
 } from '../types/sysmain';
+
+interface BatteryManagerLike extends EventTarget {
+  charging: boolean;
+  chargingTime: number;
+  dischargingTime: number;
+  level: number;
+}
+
+interface NetworkInfoLike extends EventTarget {
+  type?: string;
+  effectiveType?: string;
+  downlink?: number;
+  rtt?: number;
+  saveData?: boolean;
+}
+
+interface NavigatorExtended extends Navigator {
+  getBattery?: () => Promise<BatteryManagerLike>;
+  connection?: NetworkInfoLike;
+  mozConnection?: NetworkInfoLike;
+  webkitConnection?: NetworkInfoLike;
+  deviceMemory?: number;
+  userAgentData?: {
+    platform?: string;
+    brands?: { brand: string; version: string }[];
+    getHighEntropyValues?: (hints: string[]) => Promise<{
+      model?: string;
+      platform?: string;
+      platformVersion?: string;
+      architecture?: string;
+      bitness?: string;
+      uaFullVersion?: string;
+    }>;
+  };
+}
+
+interface PerformanceMemoryLike {
+  usedJSHeapSize: number;
+  totalJSHeapSize: number;
+  jsHeapSizeLimit: number;
+}
 
 const INITIAL_PERMISSIONS: PermissionItem[] = [
   {
@@ -29,12 +73,12 @@ const INITIAL_PERMISSIONS: PermissionItem[] = [
     iconBgClass: 'bg-primary-tint',
     iconTextClass: 'text-primary',
     group: 'system',
-    granted: true,
+    granted: false,
   },
   {
     id: 'accessibility',
     title: 'Accessibility',
-    description: 'Detect active foreground window',
+    description: 'Detect active foreground window (APK)',
     icon: 'accessibility_new',
     iconBgClass: 'bg-surface-container',
     iconTextClass: 'text-on-surface-variant',
@@ -44,17 +88,17 @@ const INITIAL_PERMISSIONS: PermissionItem[] = [
   {
     id: 'usage-access',
     title: 'Usage Access',
-    description: 'Per-app CPU, memory & battery stats',
+    description: 'Per-app CPU, memory & battery stats (APK)',
     icon: 'query_stats',
     iconBgClass: 'bg-primary-tint',
     iconTextClass: 'text-primary',
     group: 'system',
-    granted: true,
+    granted: false,
   },
   {
     id: 'overlay',
     title: 'Draw Over Other Apps',
-    description: 'Required for floating telemetry window',
+    description: 'System-wide floating telemetry window (APK)',
     icon: 'picture_in_picture_alt',
     iconBgClass: 'bg-primary-tint',
     iconTextClass: 'text-primary',
@@ -64,7 +108,7 @@ const INITIAL_PERMISSIONS: PermissionItem[] = [
   {
     id: 'all-files',
     title: 'All Files Access',
-    description: 'Scan large files & reclaimable cache',
+    description: 'Scan /storage/emulated/0 large files (APK)',
     icon: 'folder_open',
     iconBgClass: 'bg-secondary-container',
     iconTextClass: 'text-on-secondary-container',
@@ -74,7 +118,7 @@ const INITIAL_PERMISSIONS: PermissionItem[] = [
   {
     id: 'network-usage',
     title: 'Network Usage',
-    description: 'Read per-app Wi-Fi & mobile bytes',
+    description: 'Read per-app Wi-Fi & mobile bytes (APK)',
     icon: 'data_usage',
     iconBgClass: 'bg-secondary-container',
     iconTextClass: 'text-on-secondary-container',
@@ -84,7 +128,7 @@ const INITIAL_PERMISSIONS: PermissionItem[] = [
   {
     id: 'shizuku',
     title: 'Shizuku Access',
-    description: 'ADB-level process & cache control',
+    description: 'ADB-level process & cache control (APK)',
     icon: 'terminal',
     iconBgClass: 'bg-warning-container',
     iconTextClass: 'text-on-warning-container',
@@ -94,176 +138,12 @@ const INITIAL_PERMISSIONS: PermissionItem[] = [
   {
     id: 'root',
     title: 'Root Access',
-    description: 'Kernel thermal sensors & force stop',
+    description: 'Kernel thermal sensors & force stop (APK)',
     icon: 'admin_panel_settings',
     iconBgClass: 'bg-error-container',
     iconTextClass: 'text-on-error-container',
     group: 'elevated',
     granted: false,
-  },
-];
-
-const INITIAL_PROCESSES: ProcessItem[] = [
-  {
-    id: 'chrome',
-    name: 'Chrome',
-    packageName: 'com.android.chrome',
-    pid: 19402,
-    category: 'user',
-    cpu: 14.6,
-    ramMb: 642,
-    statusLabel: 'Foreground',
-    statusTone: 'success',
-    uptime: '2h 14m',
-    icon: 'public',
-    iconBgClass: 'bg-primary-tint',
-    iconTextClass: 'text-primary',
-    canForceStop: true,
-    version: '132.0.6834.88',
-    uid: 10248,
-    threads: 42,
-  },
-  {
-    id: 'systemui',
-    name: 'System UI',
-    packageName: 'com.android.systemui',
-    pid: 2140,
-    category: 'system',
-    cpu: 7.8,
-    ramMb: 318,
-    statusLabel: 'Protected',
-    statusTone: 'neutral',
-    uptime: '4d 11h',
-    icon: 'android',
-    iconBgClass: 'bg-secondary-container',
-    iconTextClass: 'text-on-secondary-container',
-    canForceStop: false,
-    version: '17-BP2A',
-    uid: 10042,
-    threads: 28,
-  },
-  {
-    id: 'spotify',
-    name: 'Spotify',
-    packageName: 'com.spotify.music',
-    pid: 21088,
-    category: 'user',
-    cpu: 5.4,
-    ramMb: 284,
-    statusLabel: 'Audio Service',
-    statusTone: 'primary',
-    uptime: '1h 08m',
-    icon: 'music_note',
-    iconBgClass: 'bg-success-container',
-    iconTextClass: 'text-on-success-container',
-    canForceStop: true,
-    version: '8.9.96.420',
-    uid: 10291,
-    threads: 19,
-  },
-  {
-    id: 'surfaceflinger',
-    name: 'surfaceflinger',
-    packageName: '/system/bin/surfaceflinger',
-    pid: 912,
-    category: 'system',
-    cpu: 4.1,
-    ramMb: 196,
-    statusLabel: 'Protected',
-    statusTone: 'neutral',
-    uptime: '4d 11h',
-    icon: 'layers',
-    iconBgClass: 'bg-surface-container',
-    iconTextClass: 'text-on-surface-variant',
-    canForceStop: false,
-    version: 'Native Daemon',
-    uid: 1000,
-    threads: 14,
-  },
-  {
-    id: 'sysmain',
-    name: 'SYSMAIN (Self)',
-    packageName: 'com.sysmain.monitor',
-    pid: 14820,
-    category: 'user',
-    cpu: 3.2,
-    ramMb: 84,
-    statusLabel: 'This App',
-    statusTone: 'primary',
-    uptime: '18m',
-    icon: 'monitoring',
-    iconBgClass: 'bg-primary',
-    iconTextClass: 'text-on-primary',
-    canForceStop: false,
-    isSelf: true,
-    version: '2.4.0',
-    uid: 10315,
-    threads: 8,
-  },
-  {
-    id: 'gms',
-    name: 'Google Play Services',
-    packageName: 'com.google.android.gms',
-    pid: 3890,
-    category: 'system',
-    cpu: 2.4,
-    ramMb: 412,
-    statusLabel: 'System Service',
-    statusTone: 'neutral',
-    uptime: '4d 11h',
-    icon: 'settings_applications',
-    iconBgClass: 'bg-surface-container',
-    iconTextClass: 'text-on-surface-variant',
-    canForceStop: false,
-    version: '24.47.34',
-    uid: 10112,
-    threads: 54,
-  },
-  {
-    id: 'camera',
-    name: 'Camera',
-    packageName: 'com.google.android.GoogleCamera',
-    pid: 22410,
-    category: 'user',
-    cpu: 0.9,
-    ramMb: 210,
-    statusLabel: 'Cached',
-    statusTone: 'neutral',
-    uptime: '32m',
-    icon: 'photo_camera',
-    iconBgClass: 'bg-warning-container',
-    iconTextClass: 'text-on-warning-container',
-    canForceStop: true,
-    version: '9.6.080',
-    uid: 10204,
-    threads: 11,
-  },
-];
-
-const INITIAL_LARGE_FILES: LargeFileItem[] = [
-  {
-    id: 'vid',
-    name: 'VID_20261204_4K.mp4',
-    path: '/DCIM/Camera',
-    sizeGb: 3.4,
-    sizeLabel: '3.4 GB',
-    checked: false,
-  },
-  {
-    id: 'backup',
-    name: 'backup_pixel_2026.tar.gz',
-    path: '/Download',
-    sizeGb: 2.1,
-    sizeLabel: '2.1 GB',
-    checked: false,
-  },
-  {
-    id: 'gsi',
-    name: 'android_17_gsi_arm64.img',
-    path: '/Download',
-    sizeGb: 1.8,
-    sizeLabel: '1.8 GB',
-    checked: false,
   },
 ];
 
@@ -273,67 +153,171 @@ const DEFAULT_FLOATING_PREFS: FloatingPrefs = {
   showNet: true,
   showBattery: true,
   opacity: 85,
-  compactPill: true,
+  compactPill: false,
   snapToEdges: true,
 };
 
-const INITIAL_TELEMETRY: TelemetrySnapshot = {
-  selfCpu: 3.2,
-  selfRamMb: 84,
-  cpuTotal: 42,
-  cpuTempC: 38.4,
-  cores: {
-    x3Freq: 2910,
-    x3Load: 68,
-    a715Freqs: [2.37, 2.15, 1.98],
-    a715Loads: [49, 44, 38],
-    a510Loads: [32, 29, 24, 18],
-  },
-  ramUsedGb: 8.2,
-  ramPct: 68,
-  batteryPct: 78,
-  batteryMa: -420,
-  batteryWatts: 1.6,
-  batteryTempC: 34.2,
-  batteryVoltage: 3.92,
-  netDownKbps: 384,
-  netUpKbps: 42,
-  netLatencyMs: 14,
-  cpuHistory: {
-    '15s': [48, 44, 52, 38, 30, 40, 35, 46, 33, 41, 45],
-    '30s': [54, 49, 42, 46, 34, 28, 38, 32, 40, 36, 42],
-    '1m': [36, 40, 34, 26, 32, 44, 48, 38, 34, 42, 40],
-  },
-  ramHistory: {
-    '15s': [32, 31, 29, 28, 30, 27, 28],
-    '30s': [36, 34, 32, 30, 29, 28, 28],
-    '1m': [40, 38, 35, 31, 30, 29, 28],
-  },
-  batteryHistory: {
-    '6h': [18, 21, 24, 27, 30, 32],
-    '12h': [14, 18, 22, 26, 29, 32],
-    '24h': [10, 24, 36, 20, 26, 32],
-    '1w': [22, 16, 38, 14, 44, 32],
-  },
-  netHistory: {
-    '15s': {
-      total: [42, 30, 36, 22, 28, 18, 26],
-      down: [48, 38, 44, 30, 36, 28, 34],
-      up: [62, 58, 60, 54, 58, 52, 56],
+function formatDurationSeconds(sec: number, suffix: string): string {
+  if (!Number.isFinite(sec) || sec <= 0) return 'Calculating...';
+  const totalMin = Math.round(sec / 60);
+  const h = Math.floor(totalMin / 60);
+  const m = totalMin % 60;
+  if (h > 0) return `~${h}h ${m}m ${suffix}`;
+  return `~${m}m ${suffix}`;
+}
+
+function formatSessionUptime(ms: number): string {
+  const totalSec = Math.max(0, Math.floor(ms / 1000));
+  const h = Math.floor(totalSec / 3600);
+  const m = Math.floor((totalSec % 3600) / 60);
+  const s = totalSec % 60;
+  if (h > 0) return `${h}h ${m}m ${s}s`;
+  if (m > 0) return `${m}m ${s}s`;
+  return `${s}s`;
+}
+
+function parseInitialDeviceInfo(): TelemetrySnapshot['deviceInfo'] {
+  if (typeof navigator === 'undefined') {
+    return {
+      model: 'Unknown Device',
+      manufacturer: 'Unknown',
+      osLabel: 'Web',
+      architecture: 'Unknown',
+      logicalCores: 0,
+      deviceMemoryGb: null,
+      screenResolution: '0 × 0',
+      dpr: 1,
+      refreshRateHz: 60,
+      userAgentVersion: 'WebEngine',
+      sessionUptime: '0s',
+      kernelVersion: null,
+      buildId: null,
+      securityPatch: null,
+      selinuxStatus: null,
+      socName: null,
+    };
+  }
+
+  const nav = navigator as NavigatorExtended;
+  const ua = nav.userAgent || '';
+  const androidMatch = ua.match(/Android\s+([0-9.]+)/i);
+  const modelMatch = ua.match(/Android\s+[0-9.]+;\s*([^;)]+)/i);
+  const chromeMatch = ua.match(/Chrome\/([0-9.]+)/i);
+
+  const rawModel = modelMatch?.[1]?.replace(/\s*Build\/.*/i, '').trim();
+  const dpr = typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1;
+  const pxW = typeof screen !== 'undefined' ? Math.round(screen.width * dpr) : 0;
+  const pxH = typeof screen !== 'undefined' ? Math.round(screen.height * dpr) : 0;
+
+  let osLabel = nav.platform || 'Browser';
+  if (androidMatch) osLabel = `Android ${androidMatch[1]}`;
+  else if (/Linux/i.test(ua)) osLabel = 'Linux';
+  else if (/Mac OS/i.test(ua)) osLabel = 'macOS';
+  else if (/Windows/i.test(ua)) osLabel = 'Windows';
+
+  return {
+    model: rawModel && rawModel !== 'K' ? rawModel : androidMatch ? 'Android Device' : 'Desktop / Browser',
+    manufacturer: androidMatch ? 'Android' : nav.vendor || 'Browser',
+    osLabel,
+    architecture: /arm|aarch64/i.test(ua) ? 'arm64-v8a' : /x86_64|win64|x64/i.test(ua) ? 'x86_64' : 'Unknown',
+    logicalCores: nav.hardwareConcurrency || 0,
+    deviceMemoryGb: typeof nav.deviceMemory === 'number' ? nav.deviceMemory : null,
+    screenResolution: `${pxW} × ${pxH}`,
+    dpr: Number(dpr.toFixed(2)),
+    refreshRateHz: 60,
+    userAgentVersion: chromeMatch ? `Chromium ${chromeMatch[1]}` : 'WebView',
+    sessionUptime: '0s',
+    kernelVersion: null,
+    buildId: null,
+    securityPatch: null,
+    selinuxStatus: null,
+    socName: null,
+  };
+}
+
+function getInitialSnapshot(): TelemetrySnapshot {
+  const nav = typeof navigator !== 'undefined' ? (navigator as NavigatorExtended) : null;
+  const conn = nav ? nav.connection || nav.mozConnection || nav.webkitConnection : undefined;
+  const mem =
+    typeof performance !== 'undefined'
+      ? (performance as Performance & { memory?: PerformanceMemoryLike }).memory
+      : undefined;
+  const deviceMem = typeof nav?.deviceMemory === 'number' ? nav.deviceMemory : null;
+  const selfRamMb = mem ? Number((mem.usedJSHeapSize / (1024 * 1024)).toFixed(1)) : null;
+  const jsHeapTotalMb = mem ? Number((mem.totalJSHeapSize / (1024 * 1024)).toFixed(1)) : null;
+  const jsHeapLimitMb = mem ? Number((mem.jsHeapSizeLimit / (1024 * 1024)).toFixed(0)) : null;
+  const downlinkMbps = typeof conn?.downlink === 'number' ? conn.downlink : null;
+  const downKbps = downlinkMbps !== null ? Math.round((downlinkMbps * 1000) / 8) : 0;
+
+  return {
+    source: typeof window !== 'undefined' && window.SysmainNative?.getSnapshotJson ? 'native-bridge' : 'web-api',
+    selfCpu: 0,
+    selfRamMb,
+    jsHeapTotalMb,
+    jsHeapLimitMb,
+
+    cpuTotal: 0,
+    cpuTempC: null,
+    logicalCores: nav?.hardwareConcurrency || 0,
+    coreFreqsMhz: null,
+    coreLoadsPct: null,
+
+    ramTotalGb: deviceMem,
+    ramUsedGb: null,
+    ramPct:
+      mem && mem.jsHeapSizeLimit > 0
+        ? Math.min(100, Math.max(1, Math.round((mem.usedJSHeapSize / mem.jsHeapSizeLimit) * 100)))
+        : null,
+    ramCachedGb: null,
+    ramSwapText: null,
+
+    webStorageUsedMb: null,
+    webStorageQuotaGb: null,
+    webStoragePct: null,
+    nativeStorageTotalGb: null,
+    nativeStorageUsedGb: null,
+    nativeStorageAppsGb: null,
+    nativeStorageSystemGb: null,
+    nativeStorageMediaGb: null,
+    nativeStorageCacheGb: null,
+
+    batterySupported: typeof nav?.getBattery === 'function',
+    batteryPct: null,
+    batteryCharging: null,
+    batteryRemainingText: typeof nav?.getBattery === 'function' ? 'Reading battery...' : 'Unavailable in browser',
+    batteryMa: null,
+    batteryWatts: null,
+    batteryTempC: null,
+    batteryVoltage: null,
+    batteryHealthPct: null,
+    batteryDesignMah: null,
+
+    netOnline: typeof navigator !== 'undefined' ? navigator.onLine : true,
+    netTypeLabel: conn?.type ? conn.type.toUpperCase() : conn?.effectiveType ? conn.effectiveType.toUpperCase() : 'UNKNOWN',
+    netEffectiveType: conn?.effectiveType ? conn.effectiveType.toUpperCase() : 'N/A',
+    netDownlinkMbps: downlinkMbps,
+    netDownKbps: downKbps,
+    netUpKbps: 0,
+    netLatencyMs: typeof conn?.rtt === 'number' && conn.rtt > 0 ? conn.rtt : null,
+    netSaveData: Boolean(conn?.saveData),
+    wifiSsid: null,
+    wifiLinkMbps: null,
+    wifiRssiDbm: null,
+    localIp: null,
+    gatewayIp: null,
+    dnsServers: null,
+
+    cpuHistory: { '15s': [68], '30s': [68], '1m': [68] },
+    ramHistory: { '15s': [65], '30s': [65], '1m': [65] },
+    batteryHistory: { '6h': [35], '12h': [35], '24h': [35], '1w': [35] },
+    netHistory: {
+      '15s': { total: [66], down: [66], up: [68] },
+      '30s': { total: [66], down: [66], up: [68] },
+      '1m': { total: [66], down: [66], up: [68] },
     },
-    '30s': {
-      total: [38, 44, 28, 32, 20, 26, 24],
-      down: [44, 50, 36, 40, 28, 34, 32],
-      up: [60, 62, 56, 58, 52, 54, 56],
-    },
-    '1m': {
-      total: [50, 36, 40, 26, 32, 22, 28],
-      down: [54, 42, 46, 34, 38, 30, 36],
-      up: [64, 60, 60, 56, 58, 54, 58],
-    },
-  },
-  batTabDischargePoints: [12, 17, 22, 27, 32],
-};
+    deviceInfo: parseInitialDeviceInfo(),
+  };
+}
 
 interface TelemetryContextValue {
   route: AppRoute;
@@ -350,7 +334,7 @@ interface TelemetryContextValue {
 
   tempUnit: TempUnit;
   setTempUnit: (unit: TempUnit) => void;
-  formatTemp: (celsius: number, decimals?: number) => string;
+  formatTemp: (celsius: number | null, decimals?: number) => string;
 
   netUnit: NetUnit;
   setNetUnit: (unit: NetUnit) => void;
@@ -370,13 +354,13 @@ interface TelemetryContextValue {
   processes: ProcessItem[];
   forceStopProcess: (id: string) => void;
   boostSelectedProcesses: (ids: string[]) => void;
-  restoreProcesses: () => void;
 
   cacheCleared: boolean;
   clearAppCache: () => void;
   largeFiles: LargeFileItem[];
   toggleLargeFileCheck: (id: string) => void;
   deleteCheckedLargeFiles: () => void;
+  storageApps: StorageAppItem[];
 
   floatingOpen: boolean;
   setFloatingOpen: (open: boolean) => void;
@@ -398,6 +382,12 @@ function loadJson<T>(key: string, fallback: T): T {
   } catch {
     return fallback;
   }
+}
+
+function appendSeries(arr: number[], yVal: number, maxLen: number): number[] {
+  const clamped = Math.max(4, Math.min(68, Math.round(yVal)));
+  const next = [...arr, clamped];
+  return next.length > maxLen ? next.slice(next.length - maxLen) : next;
 }
 
 export function TelemetryProvider({ children }: { children: React.ReactNode }) {
@@ -447,18 +437,27 @@ export function TelemetryProvider({ children }: { children: React.ReactNode }) {
     return INITIAL_PERMISSIONS;
   });
 
-  const [processes, setProcesses] = useState<ProcessItem[]>(INITIAL_PROCESSES);
-  const [cacheCleared, setCacheCleared] = useState<boolean>(() =>
-    loadJson<boolean>('sysmain_cache_cleared', false)
-  );
-  const [largeFiles, setLargeFiles] = useState<LargeFileItem[]>(INITIAL_LARGE_FILES);
+  const [nativeProcesses, setNativeProcesses] = useState<ProcessItem[] | null>(null);
+  const [cacheCleared, setCacheCleared] = useState<boolean>(false);
+  const [largeFiles, setLargeFiles] = useState<LargeFileItem[]>([]);
+  const [storageApps, setStorageApps] = useState<StorageAppItem[]>([]);
 
   const [floatingOpen, setFloatingOpen] = useState(false);
   const [floatingPrefs, setFloatingPrefs] = useState<FloatingPrefs>(() =>
     loadJson<FloatingPrefs>('sysmain_floating_prefs', DEFAULT_FLOATING_PREFS)
   );
 
-  const [telemetry, setTelemetry] = useState<TelemetrySnapshot>(INITIAL_TELEMETRY);
+  const [telemetry, setTelemetry] = useState<TelemetrySnapshot>(getInitialSnapshot);
+
+  // Refs for real frame rate, event-loop load, network timing, and resource transfer bytes
+  const frameCountRef = useRef(0);
+  const slowFramesRef = useRef(0);
+  const lastFrameTsRef = useRef(0);
+  const lastTickTsRef = useRef(typeof performance !== 'undefined' ? performance.now() : Date.now());
+  const measuredHzRef = useRef(60);
+  const measuredLatencyRef = useRef<number | null>(null);
+  const lastResourceBytesRef = useRef(0);
+  const batteryMgrRef = useRef<BatteryManagerLike | null>(null);
 
   useEffect(() => {
     if (!window.matchMedia) return;
@@ -496,11 +495,8 @@ export function TelemetryProvider({ children }: { children: React.ReactNode }) {
       nav.wakeLock
         .request('screen')
         .then((s) => {
-          if (active) {
-            sentinel = s;
-          } else {
-            s.release().catch(() => {});
-          }
+          if (active) sentinel = s;
+          else s.release().catch(() => {});
         })
         .catch(() => {});
     }
@@ -510,118 +506,434 @@ export function TelemetryProvider({ children }: { children: React.ReactNode }) {
     };
   }, [keepScreenOn]);
 
-  // Live 1-second telemetry loop
+  // Query real high-entropy device info (model, Android version, architecture) + Notification permission
   useEffect(() => {
-    const shiftArr = (arr: number[], nextVal: number, min: number, max: number) => {
-      const clamped = Math.max(min, Math.min(max, Math.round(nextVal)));
-      return [...arr.slice(1), clamped];
+    const nav = navigator as NavigatorExtended;
+    if (nav.userAgentData?.getHighEntropyValues) {
+      nav.userAgentData
+        .getHighEntropyValues([
+          'model',
+          'platform',
+          'platformVersion',
+          'architecture',
+          'bitness',
+          'uaFullVersion',
+        ])
+        .then((vals) => {
+          setTelemetry((prev) => {
+            const osLabel =
+              vals.platform && vals.platformVersion
+                ? `${vals.platform} ${vals.platformVersion.split('.')[0]}`
+                : prev.deviceInfo.osLabel;
+            const arch = vals.architecture
+              ? `${vals.architecture}${vals.bitness === '64' ? '-v8a' : ''}`
+              : prev.deviceInfo.architecture;
+            return {
+              ...prev,
+              deviceInfo: {
+                ...prev.deviceInfo,
+                model: vals.model || prev.deviceInfo.model,
+                osLabel,
+                architecture: arch,
+                userAgentVersion: vals.uaFullVersion
+                  ? `Chromium ${vals.uaFullVersion}`
+                  : prev.deviceInfo.userAgentVersion,
+              },
+            };
+          });
+        })
+        .catch(() => {});
+    }
+
+    if (typeof Notification !== 'undefined') {
+      const granted = Notification.permission === 'granted';
+      setPermissions((prev) =>
+        prev.map((p) => (p.id === 'notifications' ? { ...p, granted } : p))
+      );
+    }
+  }, []);
+
+  // Real Battery Status API subscription (Android Chrome / WebView)
+  useEffect(() => {
+    const nav = navigator as NavigatorExtended;
+    if (typeof nav.getBattery !== 'function') return;
+
+    let mounted = true;
+    let batRef: BatteryManagerLike | null = null;
+
+    const syncBattery = (bat: BatteryManagerLike) => {
+      if (!mounted) return;
+      const pct = Math.round(bat.level * 100);
+      let remaining = 'Calculating...';
+      if (bat.charging) {
+        remaining = pct >= 100 ? 'Fully charged' : formatDurationSeconds(bat.chargingTime, 'to full');
+      } else {
+        remaining = formatDurationSeconds(bat.dischargingTime, 'remaining');
+      }
+      const y = 70 - (pct / 100) * 62;
+      setTelemetry((prev) => ({
+        ...prev,
+        batterySupported: true,
+        batteryPct: pct,
+        batteryCharging: bat.charging,
+        batteryRemainingText: remaining,
+        batteryHistory: {
+          '6h': appendSeries(prev.batteryHistory['6h'], y, 24),
+          '12h': appendSeries(prev.batteryHistory['12h'], y, 24),
+          '24h': appendSeries(prev.batteryHistory['24h'], y, 24),
+          '1w': appendSeries(prev.batteryHistory['1w'], y, 24),
+        },
+      }));
     };
 
+    const onChange = () => {
+      if (batRef) syncBattery(batRef);
+    };
+
+    nav
+      .getBattery()
+      .then((bat) => {
+        if (!mounted) return;
+        batRef = bat;
+        batteryMgrRef.current = bat;
+        syncBattery(bat);
+        bat.addEventListener('levelchange', onChange);
+        bat.addEventListener('chargingchange', onChange);
+        bat.addEventListener('chargingtimechange', onChange);
+        bat.addEventListener('dischargingtimechange', onChange);
+      })
+      .catch(() => {});
+
+    return () => {
+      mounted = false;
+      if (batRef) {
+        batRef.removeEventListener('levelchange', onChange);
+        batRef.removeEventListener('chargingchange', onChange);
+        batRef.removeEventListener('chargingtimechange', onChange);
+        batRef.removeEventListener('dischargingtimechange', onChange);
+      }
+    };
+  }, []);
+
+  // Real Storage Manager API estimate
+  const refreshStorageEstimate = useCallback(() => {
+    if (!navigator.storage?.estimate) return;
+    navigator.storage
+      .estimate()
+      .then((est) => {
+        const usage = est.usage ?? 0;
+        const quota = est.quota ?? 0;
+        const usedMb = Number((usage / (1024 * 1024)).toFixed(2));
+        const quotaGb = Number((quota / (1024 * 1024 * 1024)).toFixed(1));
+        const pct = quota > 0 ? Math.min(100, Math.round((usage / quota) * 100)) : 0;
+        setTelemetry((prev) => ({
+          ...prev,
+          webStorageUsedMb: usedMb,
+          webStorageQuotaGb: quotaGb,
+          webStoragePct: pct,
+        }));
+      })
+      .catch(() => {});
+  }, []);
+
+  useEffect(() => {
+    refreshStorageEstimate();
+    const id = window.setInterval(refreshStorageEstimate, 5000);
+    return () => window.clearInterval(id);
+  }, [refreshStorageEstimate]);
+
+  // Real Network Information API + live online/offline + live RTT ping
+  useEffect(() => {
+    const nav = navigator as NavigatorExtended;
+    const conn = nav.connection || nav.mozConnection || nav.webkitConnection;
+
+    const syncNet = () => {
+      const downlink = typeof conn?.downlink === 'number' ? conn.downlink : null;
+      const rtt = typeof conn?.rtt === 'number' && conn.rtt > 0 ? conn.rtt : measuredLatencyRef.current;
+      const rawType = conn?.type || conn?.effectiveType || (navigator.onLine ? 'Online' : 'Offline');
+      setTelemetry((prev) => ({
+        ...prev,
+        netOnline: navigator.onLine,
+        netTypeLabel: rawType.toUpperCase(),
+        netEffectiveType: conn?.effectiveType ? conn.effectiveType.toUpperCase() : 'N/A',
+        netDownlinkMbps: downlink,
+        netLatencyMs: rtt,
+        netSaveData: Boolean(conn?.saveData),
+      }));
+    };
+
+    const measurePing = () => {
+      if (!navigator.onLine) return;
+      const t0 = performance.now();
+      fetch(window.location.pathname, { method: 'HEAD', cache: 'no-store' })
+        .then(() => {
+          measuredLatencyRef.current = Math.max(1, Math.round(performance.now() - t0));
+          syncNet();
+        })
+        .catch(() => {});
+    };
+
+    syncNet();
+    measurePing();
+    const pingTimer = window.setInterval(measurePing, 5000);
+
+    window.addEventListener('online', syncNet);
+    window.addEventListener('offline', syncNet);
+    conn?.addEventListener?.('change', syncNet);
+
+    return () => {
+      window.clearInterval(pingTimer);
+      window.removeEventListener('online', syncNet);
+      window.removeEventListener('offline', syncNet);
+      conn?.removeEventListener?.('change', syncNet);
+    };
+  }, []);
+
+  // Real requestAnimationFrame loop to sample live display Hz & main-thread frame load
+  useEffect(() => {
+    let rafId = 0;
+    const tickRaf = (ts: number) => {
+      if (lastFrameTsRef.current > 0) {
+        const dt = ts - lastFrameTsRef.current;
+        const expected = 1000 / Math.max(30, measuredHzRef.current);
+        if (dt > expected * 1.45) {
+          slowFramesRef.current += 1;
+        }
+      }
+      lastFrameTsRef.current = ts;
+      frameCountRef.current += 1;
+      rafId = window.requestAnimationFrame(tickRaf);
+    };
+    rafId = window.requestAnimationFrame(tickRaf);
+    return () => window.cancelAnimationFrame(rafId);
+  }, []);
+
+  // 1-second live sampling loop (real JS heap, rAF load, network resource transfer, uptime + native APK bridge if present)
+  useEffect(() => {
     const timer = window.setInterval(() => {
+      const now = performance.now();
+      const elapsed = Math.max(200, now - lastTickTsRef.current);
+      lastTickTsRef.current = now;
+
+      const frames = frameCountRef.current;
+      const slowFrames = slowFramesRef.current;
+      frameCountRef.current = 0;
+      slowFramesRef.current = 0;
+
+      const fps = Math.round((frames * 1000) / elapsed);
+      if (fps >= 24 && fps <= 240) {
+        measuredHzRef.current = fps;
+      }
+
+      // Real main-thread busy estimate from timer drift + dropped frames
+      const timerDriftMs = Math.max(0, elapsed - 1000);
+      const slowRatio = frames > 0 ? (slowFrames / frames) * 100 : 0;
+      const liveThreadLoad = Math.min(100, Math.round(timerDriftMs * 0.4 + slowRatio * 0.8 + 2));
+
+      // Real JS heap memory
+      const mem = (performance as Performance & { memory?: PerformanceMemoryLike }).memory;
+      const selfRamMb = mem ? Number((mem.usedJSHeapSize / (1024 * 1024)).toFixed(1)) : null;
+      const jsHeapTotalMb = mem ? Number((mem.totalJSHeapSize / (1024 * 1024)).toFixed(1)) : null;
+      const jsHeapLimitMb = mem ? Number((mem.jsHeapSizeLimit / (1024 * 1024)).toFixed(0)) : null;
+
+      // Real transferred bytes from Resource Timing entries
+      let resourceBytesTotal = 0;
+      try {
+        const entries = performance.getEntriesByType('resource') as PerformanceResourceTiming[];
+        for (let i = 0; i < entries.length; i += 1) {
+          resourceBytesTotal += entries[i].transferSize || 0;
+        }
+      } catch {
+        // ignore
+      }
+      const deltaBytes = Math.max(0, resourceBytesTotal - lastResourceBytesRef.current);
+      lastResourceBytesRef.current = resourceBytesTotal;
+      const measuredTransferKbps = Number(((deltaBytes / 1024) * (1000 / elapsed)).toFixed(1));
+
+      // Check optional Android APK native bridge
+      let native: NativeBridgePayload | null = null;
+      if (window.SysmainNative?.getSnapshotJson) {
+        try {
+          const raw = window.SysmainNative.getSnapshotJson();
+          if (raw) native = JSON.parse(raw) as NativeBridgePayload;
+        } catch {
+          native = null;
+        }
+      }
+
+      if (native?.processes) setNativeProcesses(native.processes);
+      if (native?.largeFiles) setLargeFiles(native.largeFiles);
+      if (native?.storageApps) setStorageApps(native.storageApps);
+
       setTelemetry((prev) => {
-        const cpuVal = Math.max(22, Math.min(78, 42 + Math.round((Math.random() - 0.5) * 10)));
-        const ramVal = Math.max(58, Math.min(76, 68 + Math.round((Math.random() - 0.5) * 4)));
-        const ramGb = Number(((ramVal / 100) * 12).toFixed(1));
-        const ma = Math.round(-420 + (Math.random() - 0.5) * 54);
-        const voltage = Number((3.92 + (Math.random() - 0.5) * 0.04).toFixed(2));
-        const watts = Number(((Math.abs(ma) * voltage) / 1000).toFixed(1));
-        const down = Math.max(120, Math.round(342 + (Math.random() - 0.5) * 90));
-        const up = Math.max(30, Math.round(84 + (Math.random() - 0.5) * 30));
-        const total = down + up;
-        const latency = Math.max(9, Math.round(14 + (Math.random() - 0.5) * 4));
+        const cpuTotal = typeof native?.cpuTotal === 'number' ? Math.round(native.cpuTotal) : liveThreadLoad;
+        const ramUsedGb =
+          typeof native?.ramUsedGb === 'number' ? Number(native.ramUsedGb.toFixed(1)) : prev.ramUsedGb;
+        const ramTotalGb =
+          typeof native?.ramTotalGb === 'number' ? native.ramTotalGb : prev.ramTotalGb;
+        const ramPct =
+          typeof native?.ramUsedGb === 'number' && ramTotalGb && ramTotalGb > 0
+            ? Math.min(100, Math.round((native.ramUsedGb / ramTotalGb) * 100))
+            : mem && mem.jsHeapSizeLimit > 0
+              ? Math.min(100, Math.max(1, Math.round((mem.usedJSHeapSize / mem.jsHeapSizeLimit) * 100)))
+              : prev.ramPct;
 
-        const nextCpuY = 70 - (cpuVal / 100) * 60;
-        const nextRamY = 70 - (ramVal / 100) * 62;
-        const nextBatY = 32 + (Math.random() - 0.5) * 6;
+        const conn =
+          (navigator as NavigatorExtended).connection ||
+          (navigator as NavigatorExtended).mozConnection ||
+          (navigator as NavigatorExtended).webkitConnection;
+        const downlinkMbps = typeof conn?.downlink === 'number' ? conn.downlink : prev.netDownlinkMbps;
+        const capDownKbps =
+          typeof native?.netDownKbps === 'number'
+            ? native.netDownKbps
+            : measuredTransferKbps > 0
+              ? Math.round(measuredTransferKbps)
+              : downlinkMbps !== null
+                ? Math.round((downlinkMbps * 1000) / 8)
+                : 0;
+        const upKbps = typeof native?.netUpKbps === 'number' ? native.netUpKbps : 0;
+        const totalKbps = capDownKbps + upKbps;
 
-        const nextNetTotalY = 66 - (total / 1000) * 56;
-        const nextNetDownY = 66 - (down / 1000) * 56;
-        const nextNetUpY = 66 - (up / 1000) * 56;
+        const cpuY = 70 - (cpuTotal / 100) * 62;
+        const ramY = ramPct !== null ? 70 - (ramPct / 100) * 62 : 66;
+        const netScaleMax = Math.max(1000, totalKbps);
+        const netTotalY = 66 - (totalKbps / netScaleMax) * 56;
+        const netDownY = 66 - (capDownKbps / netScaleMax) * 56;
+        const netUpY = 66 - (upKbps / netScaleMax) * 56;
 
-        const nextDischargeLast = Math.max(
-          18,
-          Math.min(44, Math.round(32 + (Math.random() - 0.5) * 4))
-        );
+        const batWatts =
+          typeof native?.batteryMa === 'number' && typeof native?.batteryVoltageV === 'number'
+            ? Number(((Math.abs(native.batteryMa) * native.batteryVoltageV) / 1000).toFixed(1))
+            : prev.batteryWatts;
 
         return {
           ...prev,
-          selfCpu: Number((3.2 + (Math.random() - 0.5) * 0.8).toFixed(1)),
-          selfRamMb: Math.round(84 + (Math.random() - 0.5) * 4),
-          cpuTotal: cpuVal,
-          cpuTempC: Number((38.4 + (Math.random() - 0.5) * 0.6).toFixed(1)),
-          cores: {
-            x3Freq: Math.round(2910 + (Math.random() - 0.5) * 180),
-            x3Load: Math.max(35, Math.min(88, Math.round(68 + (Math.random() - 0.5) * 14))),
-            a715Freqs: [
-              Number((2.37 + (Math.random() - 0.5) * 0.14).toFixed(2)),
-              Number((2.15 + (Math.random() - 0.5) * 0.14).toFixed(2)),
-              Number((1.98 + (Math.random() - 0.5) * 0.14).toFixed(2)),
-            ],
-            a715Loads: [
-              Math.max(25, Math.min(72, Math.round(49 + (Math.random() - 0.5) * 10))),
-              Math.max(22, Math.min(68, Math.round(44 + (Math.random() - 0.5) * 10))),
-              Math.max(18, Math.min(60, Math.round(38 + (Math.random() - 0.5) * 10))),
-            ],
-            a510Loads: [
-              Math.max(14, Math.min(48, Math.round(32 + (Math.random() - 0.5) * 8))),
-              Math.max(12, Math.min(44, Math.round(29 + (Math.random() - 0.5) * 8))),
-              Math.max(10, Math.min(40, Math.round(24 + (Math.random() - 0.5) * 8))),
-              Math.max(8, Math.min(34, Math.round(18 + (Math.random() - 0.5) * 8))),
-            ],
-          },
-          ramUsedGb: ramGb,
-          ramPct: ramVal,
-          batteryMa: ma,
-          batteryWatts: watts,
-          batteryTempC: Number((34.2 + (Math.random() - 0.5) * 0.3).toFixed(1)),
-          batteryVoltage: voltage,
-          netDownKbps: down,
-          netUpKbps: up,
-          netLatencyMs: latency,
+          source: native ? 'native-bridge' : 'web-api',
+          selfCpu: liveThreadLoad,
+          selfRamMb,
+          jsHeapTotalMb,
+          jsHeapLimitMb,
+
+          cpuTotal,
+          cpuTempC: typeof native?.cpuTempC === 'number' ? native.cpuTempC : null,
+          coreFreqsMhz: native?.coreFreqsMhz ?? null,
+          coreLoadsPct: native?.coreLoadsPct ?? null,
+
+          ramTotalGb,
+          ramUsedGb,
+          ramPct,
+          ramCachedGb: typeof native?.ramCachedGb === 'number' ? native.ramCachedGb : null,
+          ramSwapText: native?.ramSwapText ?? null,
+
+          nativeStorageTotalGb: native?.storageTotalGb ?? null,
+          nativeStorageUsedGb: native?.storageUsedGb ?? null,
+          nativeStorageAppsGb: native?.storageAppsGb ?? null,
+          nativeStorageSystemGb: native?.storageSystemGb ?? null,
+          nativeStorageMediaGb: native?.storageMediaGb ?? null,
+          nativeStorageCacheGb: native?.storageCacheGb ?? null,
+
+          batteryPct: typeof native?.batteryPct === 'number' ? native.batteryPct : prev.batteryPct,
+          batteryCharging:
+            typeof native?.batteryCharging === 'boolean' ? native.batteryCharging : prev.batteryCharging,
+          batteryRemainingText: native?.batteryRemainingText ?? prev.batteryRemainingText,
+          batteryMa: typeof native?.batteryMa === 'number' ? native.batteryMa : null,
+          batteryWatts: batWatts,
+          batteryTempC: typeof native?.batteryTempC === 'number' ? native.batteryTempC : null,
+          batteryVoltage: typeof native?.batteryVoltageV === 'number' ? native.batteryVoltageV : null,
+          batteryHealthPct: typeof native?.batteryHealthPct === 'number' ? native.batteryHealthPct : null,
+          batteryDesignMah: typeof native?.batteryDesignMah === 'number' ? native.batteryDesignMah : null,
+
+          netDownlinkMbps: downlinkMbps,
+          netDownKbps: capDownKbps,
+          netUpKbps: upKbps,
+          netLatencyMs:
+            typeof native?.netLatencyMs === 'number'
+              ? native.netLatencyMs
+              : typeof conn?.rtt === 'number' && conn.rtt > 0
+                ? conn.rtt
+                : measuredLatencyRef.current,
+          wifiSsid: native?.wifiSsid ?? null,
+          wifiLinkMbps: native?.wifiLinkMbps ?? null,
+          wifiRssiDbm: native?.wifiRssiDbm ?? null,
+          localIp: native?.localIp ?? null,
+          gatewayIp: native?.gatewayIp ?? null,
+          dnsServers: native?.dnsServers ?? null,
+
           cpuHistory: {
-            ...prev.cpuHistory,
-            '15s': shiftArr(prev.cpuHistory['15s'], nextCpuY, 10, 62),
-            '30s': shiftArr(prev.cpuHistory['30s'], nextCpuY + 2, 10, 62),
-            '1m': shiftArr(prev.cpuHistory['1m'], nextCpuY - 1, 10, 62),
+            '15s': appendSeries(prev.cpuHistory['15s'], cpuY, 15),
+            '30s': appendSeries(prev.cpuHistory['30s'], cpuY, 30),
+            '1m': appendSeries(prev.cpuHistory['1m'], cpuY, 60),
           },
           ramHistory: {
-            ...prev.ramHistory,
-            '15s': shiftArr(prev.ramHistory['15s'], nextRamY, 16, 46),
-            '30s': shiftArr(prev.ramHistory['30s'], nextRamY + 1, 16, 46),
-            '1m': shiftArr(prev.ramHistory['1m'], nextRamY + 2, 16, 46),
-          },
-          batteryHistory: {
-            ...prev.batteryHistory,
-            '6h': shiftArr(prev.batteryHistory['6h'], nextBatY, 16, 48),
+            '15s': appendSeries(prev.ramHistory['15s'], ramY, 15),
+            '30s': appendSeries(prev.ramHistory['30s'], ramY, 30),
+            '1m': appendSeries(prev.ramHistory['1m'], ramY, 60),
           },
           netHistory: {
-            ...prev.netHistory,
             '15s': {
-              total: shiftArr(prev.netHistory['15s'].total, nextNetTotalY, 10, 56),
-              down: shiftArr(prev.netHistory['15s'].down, nextNetDownY, 16, 60),
-              up: shiftArr(prev.netHistory['15s'].up, nextNetUpY, 46, 65),
+              total: appendSeries(prev.netHistory['15s'].total, netTotalY, 15),
+              down: appendSeries(prev.netHistory['15s'].down, netDownY, 15),
+              up: appendSeries(prev.netHistory['15s'].up, netUpY, 15),
             },
             '30s': {
-              total: shiftArr(prev.netHistory['30s'].total, nextNetTotalY + 2, 10, 56),
-              down: shiftArr(prev.netHistory['30s'].down, nextNetDownY + 2, 16, 60),
-              up: shiftArr(prev.netHistory['30s'].up, nextNetUpY + 1, 46, 65),
+              total: appendSeries(prev.netHistory['30s'].total, netTotalY, 30),
+              down: appendSeries(prev.netHistory['30s'].down, netDownY, 30),
+              up: appendSeries(prev.netHistory['30s'].up, netUpY, 30),
             },
             '1m': {
-              total: shiftArr(prev.netHistory['1m'].total, nextNetTotalY - 2, 10, 56),
-              down: shiftArr(prev.netHistory['1m'].down, nextNetDownY - 1, 16, 60),
-              up: shiftArr(prev.netHistory['1m'].up, nextNetUpY, 46, 65),
+              total: appendSeries(prev.netHistory['1m'].total, netTotalY, 60),
+              down: appendSeries(prev.netHistory['1m'].down, netDownY, 60),
+              up: appendSeries(prev.netHistory['1m'].up, netUpY, 60),
             },
           },
-          batTabDischargePoints: [
-            ...prev.batTabDischargePoints.slice(0, -1),
-            nextDischargeLast,
-          ],
+          deviceInfo: {
+            ...prev.deviceInfo,
+            model: native?.deviceModel ?? prev.deviceInfo.model,
+            manufacturer: native?.deviceManufacturer ?? prev.deviceInfo.manufacturer,
+            osLabel: native?.androidVersion ?? prev.deviceInfo.osLabel,
+            refreshRateHz: measuredHzRef.current,
+            sessionUptime: formatSessionUptime(now),
+            kernelVersion: native?.kernelVersion ?? null,
+            buildId: native?.buildId ?? null,
+            securityPatch: native?.securityPatch ?? null,
+            selinuxStatus: native?.selinuxStatus ?? null,
+            socName: native?.socName ?? null,
+          },
         };
       });
     }, 1000);
 
     return () => window.clearInterval(timer);
   }, []);
+
+  // Live Self process + any native bridge processes
+  const processes: ProcessItem[] = useMemo(() => {
+    const selfProc: ProcessItem = {
+      id: 'sysmain-self',
+      name: 'SYSMAIN (Self)',
+      packageName: 'com.sysmain.monitor',
+      pid: 0,
+      category: 'user',
+      cpu: telemetry.selfCpu,
+      ramMb: telemetry.selfRamMb ?? 0,
+      statusLabel: 'Active WebView',
+      statusTone: 'primary',
+      uptime: telemetry.deviceInfo.sessionUptime,
+      icon: 'monitoring',
+      iconBgClass: 'bg-primary',
+      iconTextClass: 'text-on-primary',
+      canForceStop: false,
+      isSelf: true,
+      version: telemetry.deviceInfo.userAgentVersion,
+      uid: 0,
+      threads: telemetry.logicalCores || 1,
+    };
+
+    if (nativeProcesses && nativeProcesses.length > 0) {
+      return [selfProc, ...nativeProcesses.filter((p) => !p.isSelf)];
+    }
+    return [selfProc];
+  }, [nativeProcesses, telemetry.deviceInfo.sessionUptime, telemetry.deviceInfo.userAgentVersion, telemetry.logicalCores, telemetry.selfCpu, telemetry.selfRamMb]);
 
   const setRoute = useCallback(
     (next: AppRoute) => {
@@ -681,7 +993,8 @@ export function TelemetryProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const formatTemp = useCallback(
-    (celsius: number, decimals = 1) => {
+    (celsius: number | null, decimals = 1) => {
+      if (celsius === null || Number.isNaN(celsius)) return '—';
       if (tempUnit === 'F') {
         const f = (celsius * 9) / 5 + 32;
         return `${f.toFixed(decimals)}°F`;
@@ -734,6 +1047,18 @@ export function TelemetryProvider({ children }: { children: React.ReactNode }) {
   }, [operationMode, setOperationMode]);
 
   const togglePermission = useCallback((id: string) => {
+    if (id === 'notifications' && typeof Notification !== 'undefined' && Notification.permission === 'default') {
+      Notification.requestPermission()
+        .then((res) => {
+          const granted = res === 'granted';
+          setPermissions((prev) =>
+            prev.map((p) => (p.id === 'notifications' ? { ...p, granted } : p))
+          );
+        })
+        .catch(() => {});
+      return;
+    }
+
     setPermissions((prev) => {
       const next = prev.map((p) =>
         p.id === id ? { ...p, granted: !p.granted } : p
@@ -756,28 +1081,38 @@ export function TelemetryProvider({ children }: { children: React.ReactNode }) {
   );
 
   const forceStopProcess = useCallback((id: string) => {
-    setProcesses((prev) => prev.filter((p) => p.id !== id));
+    setNativeProcesses((prev) => {
+      if (!prev) return null;
+      const target = prev.find((p) => p.id === id);
+      if (target) window.SysmainNative?.forceStopPackage?.(target.packageName);
+      return prev.filter((p) => p.id !== id);
+    });
   }, []);
 
   const boostSelectedProcesses = useCallback((ids: string[]) => {
     const idSet = new Set(ids);
-    setProcesses((prev) =>
-      prev.filter((p) => !(idSet.has(p.id) && p.category === 'user' && !p.isSelf))
-    );
-  }, []);
-
-  const restoreProcesses = useCallback(() => {
-    setProcesses(INITIAL_PROCESSES);
+    setNativeProcesses((prev) => {
+      if (!prev) return null;
+      prev.forEach((p) => {
+        if (idSet.has(p.id) && p.category === 'user' && !p.isSelf) {
+          window.SysmainNative?.forceStopPackage?.(p.packageName);
+        }
+      });
+      return prev.filter((p) => !(idSet.has(p.id) && p.category === 'user' && !p.isSelf));
+    });
   }, []);
 
   const clearAppCache = useCallback(() => {
-    setCacheCleared(true);
-    try {
-      localStorage.setItem('sysmain_cache_cleared', 'true');
-    } catch {
-      // ignore
+    if (typeof window !== 'undefined' && 'caches' in window) {
+      window.caches
+        .keys()
+        .then((keys) => Promise.all(keys.map((k) => window.caches.delete(k))))
+        .then(() => refreshStorageEstimate())
+        .catch(() => {});
     }
-  }, []);
+    window.SysmainNative?.clearCache?.();
+    setCacheCleared(true);
+  }, [refreshStorageEstimate]);
 
   const toggleLargeFileCheck = useCallback((id: string) => {
     setLargeFiles((prev) =>
@@ -809,11 +1144,8 @@ export function TelemetryProvider({ children }: { children: React.ReactNode }) {
     setOperationMode('native');
     setFloatingPrefs(DEFAULT_FLOATING_PREFS);
     setCacheCleared(false);
-    setProcesses(INITIAL_PROCESSES);
-    setLargeFiles(INITIAL_LARGE_FILES);
     try {
       localStorage.setItem('sysmain_floating_prefs', JSON.stringify(DEFAULT_FLOATING_PREFS));
-      localStorage.setItem('sysmain_cache_cleared', 'false');
     } catch {
       // ignore
     }
@@ -847,12 +1179,12 @@ export function TelemetryProvider({ children }: { children: React.ReactNode }) {
     processes,
     forceStopProcess,
     boostSelectedProcesses,
-    restoreProcesses,
     cacheCleared,
     clearAppCache,
     largeFiles,
     toggleLargeFileCheck,
     deleteCheckedLargeFiles,
+    storageApps,
     floatingOpen,
     setFloatingOpen,
     floatingPrefs,

@@ -10,7 +10,6 @@ export const ProcessesTab: React.FC = () => {
     processes,
     forceStopProcess,
     boostSelectedProcesses,
-    restoreProcesses,
     telemetry,
   } = useTelemetry();
 
@@ -70,7 +69,7 @@ export const ProcessesTab: React.FC = () => {
     window.setTimeout(() => setBoostedBanner(false), 1500);
   };
 
-  const runningCount = 135 + processes.length;
+  const isNative = telemetry.source === 'native-bridge';
 
   return (
     <main
@@ -81,21 +80,27 @@ export const ProcessesTab: React.FC = () => {
       {/* Overview Strip */}
       <section aria-label="Process totals" className="grid grid-cols-3 gap-gutter-xs">
         <div className="bg-surface-container-lowest border border-outline-variant rounded-md p-gutter-sm flex flex-col gap-0.5">
-          <span className="font-body text-body-sm text-on-surface-variant">Running</span>
+          <span className="font-body text-body-sm text-on-surface-variant">Visible</span>
           <span className="font-mono text-mono-md text-on-surface tabular-nums">
-            {runningCount}
+            {processes.length}
           </span>
         </div>
         <div className="bg-surface-container-lowest border border-outline-variant rounded-md p-gutter-sm flex flex-col gap-0.5">
-          <span className="font-body text-body-sm text-on-surface-variant">Total CPU</span>
+          <span className="font-body text-body-sm text-on-surface-variant">Thread Load</span>
           <span className="font-mono text-mono-md text-primary tabular-nums">
-            {telemetry.cpuTotal.toFixed(1)}%
+            {telemetry.cpuTotal.toFixed(0)}%
           </span>
         </div>
         <div className="bg-surface-container-lowest border border-outline-variant rounded-md p-gutter-sm flex flex-col gap-0.5">
-          <span className="font-body text-body-sm text-on-surface-variant">RAM Used</span>
+          <span className="font-body text-body-sm text-on-surface-variant">
+            {telemetry.ramUsedGb !== null ? 'RAM Used' : 'Self Heap'}
+          </span>
           <span className="font-mono text-mono-md text-on-surface tabular-nums">
-            {telemetry.ramUsedGb.toFixed(1)} GB
+            {telemetry.ramUsedGb !== null
+              ? `${telemetry.ramUsedGb.toFixed(1)} GB`
+              : telemetry.selfRamMb !== null
+                ? `${telemetry.selfRamMb} MB`
+                : 'N/A'}
           </span>
         </div>
       </section>
@@ -185,18 +190,17 @@ export const ProcessesTab: React.FC = () => {
               search_off
             </span>
             <p className="font-body text-body-md text-on-surface">
-              No matching processes running.
+              No matching processes in current filter.
             </p>
             <button
               type="button"
               onClick={() => {
                 setSearch('');
                 setFilter('all');
-                restoreProcesses();
               }}
               className="px-gutter-md py-1.5 rounded-full bg-primary-tint text-primary font-body text-label-sm hover:bg-primary hover:text-on-primary transition-colors duration-state-change"
             >
-              Reset Filter &amp; Refresh
+              Reset Filter
             </button>
           </div>
         ) : (
@@ -209,7 +213,7 @@ export const ProcessesTab: React.FC = () => {
                   : 'bg-surface-container-high text-on-surface';
 
             const displayCpu = proc.isSelf ? telemetry.selfCpu : proc.cpu;
-            const displayRam = proc.isSelf ? telemetry.selfRamMb : proc.ramMb;
+            const displayRam = proc.isSelf ? (telemetry.selfRamMb ?? 0) : proc.ramMb;
             const canBoost = proc.category === 'user' && !proc.isSelf && proc.canForceStop;
 
             return (
@@ -259,7 +263,7 @@ export const ProcessesTab: React.FC = () => {
                         {proc.packageName}
                       </span>
                       <span className="font-mono text-mono-sm text-on-surface-variant tabular-nums shrink-0">
-                        {displayRam} MB
+                        {displayRam > 0 ? `${displayRam} MB` : 'N/A'}
                       </span>
                     </div>
                   </div>
@@ -277,7 +281,7 @@ export const ProcessesTab: React.FC = () => {
                       <span className="font-body text-label-sm">{proc.statusLabel}</span>
                     </span>
                     <span className="font-mono text-mono-sm text-on-surface-variant tabular-nums">
-                      PID {proc.pid} • Uptime: {proc.uptime}
+                      {proc.pid > 0 ? `PID ${proc.pid} • ` : ''}Uptime: {proc.uptime}
                     </span>
                   </div>
 
@@ -310,9 +314,20 @@ export const ProcessesTab: React.FC = () => {
             );
           })
         )}
+
+        {!isNative && (
+          <div className="bg-surface-container-low border border-outline-variant rounded-lg p-gutter-md flex items-start gap-gutter-sm">
+            <span className="material-symbols-outlined text-primary text-[20px] shrink-0" aria-hidden="true">
+              shield
+            </span>
+            <p className="font-body text-body-sm text-on-surface-variant text-pretty">
+              Android browsers isolate web apps from viewing or force-stopping other installed apps&apos; PIDs. Build the Android APK (Capacitor + Usage Access / Shizuku bridge) to stream live system processes.
+            </p>
+          </div>
+        )}
       </section>
 
-      {/* Floating Boost Action Button (visible when processes are selected or boosted) */}
+      {/* Floating Boost Action Button */}
       {(selectedIds.length > 0 || boostedBanner) && (
         <div className="sticky bottom-gutter-lg self-end z-20 pt-gutter-sm">
           <button
@@ -377,23 +392,27 @@ export const ProcessesTab: React.FC = () => {
               <div className="flex justify-between py-1 border-b border-outline-variant">
                 <span className="font-body text-body-sm text-on-surface-variant">PID / UID</span>
                 <span className="font-mono text-mono-sm text-on-surface tabular-nums">
-                  {inspectingProc.pid} / {inspectingProc.uid}
+                  {inspectingProc.pid > 0 ? `${inspectingProc.pid} / ${inspectingProc.uid}` : 'Browser Sandbox'}
                 </span>
               </div>
               <div className="flex justify-between py-1 border-b border-outline-variant">
-                <span className="font-body text-body-sm text-on-surface-variant">Version</span>
-                <span className="font-mono text-mono-sm text-on-surface">
+                <span className="font-body text-body-sm text-on-surface-variant">Runtime</span>
+                <span className="font-mono text-mono-sm text-on-surface truncate max-w-[180px]">
                   {inspectingProc.version}
                 </span>
               </div>
               <div className="flex justify-between py-1 border-b border-outline-variant">
-                <span className="font-body text-body-sm text-on-surface-variant">Memory (PSS)</span>
+                <span className="font-body text-body-sm text-on-surface-variant">Memory</span>
                 <span className="font-mono text-mono-sm text-on-surface tabular-nums">
-                  {inspectingProc.ramMb} MB
+                  {inspectingProc.isSelf
+                    ? telemetry.selfRamMb !== null
+                      ? `${telemetry.selfRamMb} MB`
+                      : 'N/A'
+                    : `${inspectingProc.ramMb} MB`}
                 </span>
               </div>
               <div className="flex justify-between py-1">
-                <span className="font-body text-body-sm text-on-surface-variant">Active Threads</span>
+                <span className="font-body text-body-sm text-on-surface-variant">Logical Threads</span>
                 <span className="font-mono text-mono-sm text-on-surface tabular-nums">
                   {inspectingProc.threads}
                 </span>

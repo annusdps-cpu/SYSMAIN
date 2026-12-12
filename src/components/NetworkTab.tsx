@@ -2,7 +2,9 @@ import React, { useState } from 'react';
 import { useTelemetry } from '../context/TelemetryContext';
 
 function toNetPts(ys: number[]): string {
-  const step = 300 / Math.max(1, ys.length - 1);
+  if (ys.length === 0) return '0,66 300,66';
+  if (ys.length === 1) return `0,${ys[0]} 300,${ys[0]}`;
+  const step = 300 / (ys.length - 1);
   return ys.map((y, idx) => `${Math.round(idx * step)},${y}`).join(' ');
 }
 
@@ -25,26 +27,37 @@ export const NetworkTab: React.FC = () => {
 
   return (
     <main className="flex-1 p-page-margin flex flex-col gap-gutter-md pb-gutter-xl">
-      {/* Active Connection Card */}
+      {/* Live Active Connection Card */}
       <article className="bg-surface-container-lowest border border-outline-variant rounded-lg p-gutter-lg flex flex-col gap-gutter-md">
         <header className="flex items-start justify-between gap-gutter-sm">
           <div className="flex items-center gap-gutter-sm min-w-0">
             <div className="w-10 h-10 rounded-md bg-primary-tint text-primary flex items-center justify-center shrink-0">
               <span className="material-symbols-outlined text-[22px]" aria-hidden="true">
-                wifi
+                {telemetry.netOnline ? 'wifi' : 'wifi_off'}
               </span>
             </div>
             <div className="flex flex-col min-w-0">
               <div className="flex items-center gap-gutter-sm">
                 <h2 className="font-headline text-headline-md text-on-surface truncate">
-                  PixelNet_5G
+                  {telemetry.wifiSsid ?? telemetry.netTypeLabel}
                 </h2>
-                <span className="px-gutter-sm py-0.5 rounded-full bg-success-container text-on-success-container shrink-0">
-                  <span className="font-body text-label-sm">Connected</span>
+                <span
+                  className={`px-gutter-sm py-0.5 rounded-full shrink-0 ${
+                    telemetry.netOnline
+                      ? 'bg-success-container text-on-success-container'
+                      : 'bg-error-container text-on-error-container'
+                  }`}
+                >
+                  <span className="font-body text-label-sm">
+                    {telemetry.netOnline ? 'Connected' : 'Offline'}
+                  </span>
                 </span>
               </div>
               <p className="font-body text-body-sm text-on-surface-variant">
-                Wi-Fi 6E • 5 GHz • 1,200 Mbps link
+                Tier: {telemetry.netEffectiveType}
+                {telemetry.netDownlinkMbps !== null
+                  ? ` • ${telemetry.netDownlinkMbps} Mbps est.`
+                  : ''}
               </p>
             </div>
           </div>
@@ -54,7 +67,7 @@ export const NetworkTab: React.FC = () => {
         <div className="grid grid-cols-3 gap-gutter-xs">
           <div className="bg-surface-container-low border border-outline-variant rounded-md p-gutter-sm flex flex-col gap-0.5">
             <span className="font-body text-body-sm text-on-surface-variant">
-              Download
+              Downlink
             </span>
             <span className="font-mono text-mono-sm text-primary tabular-nums">
               {formatSpeed(telemetry.netDownKbps)}
@@ -70,10 +83,10 @@ export const NetworkTab: React.FC = () => {
           </div>
           <div className="bg-surface-container-low border border-outline-variant rounded-md p-gutter-sm flex flex-col gap-0.5">
             <span className="font-body text-body-sm text-on-surface-variant">
-              Latency
+              RTT Ping
             </span>
             <span className="font-mono text-mono-sm text-on-surface tabular-nums">
-              {telemetry.netLatencyMs} ms
+              {telemetry.netLatencyMs !== null ? `${telemetry.netLatencyMs} ms` : '—'}
             </span>
           </div>
         </div>
@@ -175,7 +188,7 @@ export const NetworkTab: React.FC = () => {
               viewBox="0 0 300 72"
               className="w-full h-24 overflow-visible"
               role="img"
-              aria-label="Network download and upload throughput chart"
+              aria-label="Live network download and upload throughput chart"
             >
               <defs>
                 <pattern id="grid-net-tab" width="15" height="14" patternUnits="userSpaceOnUse">
@@ -206,10 +219,10 @@ export const NetworkTab: React.FC = () => {
                 strokeDasharray="2 2"
               />
               <text x="4" y="10" fill="var(--sys-chart-text)" fontSize="9" fontFamily="Spline Sans Mono">
-                {netUnit === 'Mbps' ? '8.0 Mbps' : '1 MB/s'}
+                {netUnit === 'Mbps' ? '10 Mbps' : '1.2 MB/s'}
               </text>
               <text x="4" y="33" fill="var(--sys-chart-text)" fontSize="9" fontFamily="Spline Sans Mono">
-                {netUnit === 'Mbps' ? '4.0 Mbps' : '500 KB/s'}
+                {netUnit === 'Mbps' ? '5 Mbps' : '600 KB/s'}
               </text>
               <text x="4" y="67" fill="var(--sys-chart-text)" fontSize="9" fontFamily="Spline Sans Mono">
                 0
@@ -255,10 +268,10 @@ export const NetworkTab: React.FC = () => {
           </span>
           <div className="flex-1 min-w-0 flex items-baseline justify-between gap-gutter-sm">
             <span className="font-headline text-headline-md text-on-surface">
-              Interface (wlan0)
+              Connection &amp; Interface
             </span>
             <span className="font-mono text-mono-sm text-on-surface-variant tabular-nums">
-              -52 dBm
+              {telemetry.wifiRssiDbm !== null ? `${telemetry.wifiRssiDbm} dBm` : telemetry.netTypeLabel}
             </span>
           </div>
         </summary>
@@ -266,34 +279,34 @@ export const NetworkTab: React.FC = () => {
         <div className="px-gutter-lg pb-gutter-lg pt-gutter-sm border-t border-outline-variant bg-surface-container-low flex flex-col gap-gutter-sm">
           <div className="flex items-center justify-between py-1 border-b border-outline-variant">
             <span className="font-body text-body-sm text-on-surface-variant">
+              Save-Data Mode
+            </span>
+            <span className="font-mono text-mono-sm text-on-surface">
+              {telemetry.netSaveData ? 'Enabled' : 'Disabled'}
+            </span>
+          </div>
+          <div className="flex items-center justify-between py-1 border-b border-outline-variant">
+            <span className="font-body text-body-sm text-on-surface-variant">
               IPv4 Address
             </span>
-            <span className="font-mono text-mono-sm text-on-surface tabular-nums">
-              192.168.1.142
+            <span className="font-mono text-mono-sm text-on-surface-variant tabular-nums">
+              {telemetry.localIp ?? 'Requires Android APK'}
             </span>
           </div>
           <div className="flex items-center justify-between py-1 border-b border-outline-variant">
             <span className="font-body text-body-sm text-on-surface-variant">
               Gateway
             </span>
-            <span className="font-mono text-mono-sm text-on-surface tabular-nums">
-              192.168.1.1
-            </span>
-          </div>
-          <div className="flex items-center justify-between py-1 border-b border-outline-variant">
-            <span className="font-body text-body-sm text-on-surface-variant">
-              DNS Servers
-            </span>
-            <span className="font-mono text-mono-sm text-on-surface tabular-nums">
-              1.1.1.1, 8.8.8.8
+            <span className="font-mono text-mono-sm text-on-surface-variant tabular-nums">
+              {telemetry.gatewayIp ?? 'Requires Android APK'}
             </span>
           </div>
           <div className="flex items-center justify-between py-1">
             <span className="font-body text-body-sm text-on-surface-variant">
-              MAC Address
+              DNS Servers
             </span>
-            <span className="font-mono text-mono-sm text-on-surface tabular-nums">
-              A4:83:E7:2B:91:04
+            <span className="font-mono text-mono-sm text-on-surface-variant tabular-nums">
+              {telemetry.dnsServers ?? 'Requires Android APK'}
             </span>
           </div>
         </div>
@@ -322,53 +335,15 @@ export const NetworkTab: React.FC = () => {
               App Data Usage
             </span>
             <span className="font-mono text-mono-sm text-on-surface-variant tabular-nums">
-              3.09 GB today
+              APK Required
             </span>
           </div>
         </summary>
 
-        <div className="px-gutter-lg pb-gutter-lg pt-gutter-sm border-t border-outline-variant bg-surface-container-low flex flex-col gap-gutter-sm">
-          <div className="bg-surface-container-lowest border border-outline-variant rounded-md px-gutter-md py-gutter-sm flex items-center justify-between gap-gutter-sm">
-            <div className="flex items-center gap-gutter-sm min-w-0">
-              <span className="material-symbols-outlined text-error text-[18px]" aria-hidden="true">
-                play_circle
-              </span>
-              <span className="font-body text-title-md text-on-surface truncate">
-                YouTube
-              </span>
-            </div>
-            <span className="font-mono text-mono-sm text-primary tabular-nums shrink-0">
-              1.84 GB
-            </span>
-          </div>
-
-          <div className="bg-surface-container-lowest border border-outline-variant rounded-md px-gutter-md py-gutter-sm flex items-center justify-between gap-gutter-sm">
-            <div className="flex items-center gap-gutter-sm min-w-0">
-              <span className="material-symbols-outlined text-primary text-[18px]" aria-hidden="true">
-                public
-              </span>
-              <span className="font-body text-title-md text-on-surface truncate">
-                Chrome
-              </span>
-            </div>
-            <span className="font-mono text-mono-sm text-on-surface tabular-nums shrink-0">
-              842 MB
-            </span>
-          </div>
-
-          <div className="bg-surface-container-lowest border border-outline-variant rounded-md px-gutter-md py-gutter-sm flex items-center justify-between gap-gutter-sm">
-            <div className="flex items-center gap-gutter-sm min-w-0">
-              <span className="material-symbols-outlined text-success text-[18px]" aria-hidden="true">
-                music_note
-              </span>
-              <span className="font-body text-title-md text-on-surface truncate">
-                Spotify
-              </span>
-            </div>
-            <span className="font-mono text-mono-sm text-on-surface tabular-nums shrink-0">
-              410 MB
-            </span>
-          </div>
+        <div className="px-gutter-lg pb-gutter-lg pt-gutter-sm border-t border-outline-variant bg-surface-container-low">
+          <p className="font-body text-body-sm text-on-surface-variant text-pretty">
+            Per-app Wi-Fi and mobile byte counters require Android&apos;s <span className="font-mono">NetworkStatsManager</span> inside the native APK build. Your connection type, downlink estimate, and RTT ping above are live from your device.
+          </p>
         </div>
       </details>
     </main>

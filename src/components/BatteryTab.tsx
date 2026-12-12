@@ -3,108 +3,63 @@ import { useTelemetry } from '../context/TelemetryContext';
 
 type BatRange = '6h' | '12h' | '24h' | 'last';
 
-const BASE_SERIES: Record<
-  BatRange,
-  {
-    durationLabel: string;
-    charge: string;
-    chargeArea: string;
-    dischargeX: number[];
-  }
-> = {
-  '6h': {
-    durationLabel: 'Last 6h',
-    charge: '0,38 60,12',
-    chargeArea: '0,70 0,38 60,12 60,70',
-    dischargeX: [60, 120, 180, 240, 300],
-  },
-  '12h': {
-    durationLabel: 'Last 12h',
-    charge: '0,48 90,8',
-    chargeArea: '0,70 0,48 90,8 90,70',
-    dischargeX: [90, 150, 210, 270, 300],
-  },
-  '24h': {
-    durationLabel: 'Last 24h',
-    charge: '0,56 75,8',
-    chargeArea: '0,70 0,56 75,8 75,70',
-    dischargeX: [75, 135, 195, 255, 300],
-  },
-  last: {
-    durationLabel: 'Since last charge',
-    charge: '0,54 45,8',
-    chargeArea: '0,70 0,54 45,8 45,70',
-    dischargeX: [45, 110, 175, 240, 300],
-  },
-};
+function toPolylinePoints(ys: number[]): string {
+  if (ys.length === 0) return '0,35 300,35';
+  if (ys.length === 1) return `0,${ys[0]} 300,${ys[0]}`;
+  const step = 300 / (ys.length - 1);
+  return ys.map((y, idx) => `${Math.round(idx * step)},${y}`).join(' ');
+}
 
-const APP_USAGE_BY_RANGE: Record<
-  BatRange,
-  {
-    name: string;
-    icon: string;
-    iconColor: string;
-    barColor: string;
-    pct: number;
-    mah: number;
-  }[]
-> = {
-  '6h': [
-    { name: 'Screen (LTPO OLED)', icon: 'smartphone', iconColor: 'text-primary', barColor: 'bg-primary', pct: 28, mah: 324 },
-    { name: 'Chrome', icon: 'public', iconColor: 'text-primary', barColor: 'bg-primary-container', pct: 18, mah: 208 },
-    { name: 'Spotify', icon: 'music_note', iconColor: 'text-success', barColor: 'bg-secondary', pct: 11, mah: 127 },
-  ],
-  '12h': [
-    { name: 'Screen (LTPO OLED)', icon: 'smartphone', iconColor: 'text-primary', barColor: 'bg-primary', pct: 31, mah: 612 },
-    { name: 'Chrome', icon: 'public', iconColor: 'text-primary', barColor: 'bg-primary-container', pct: 16, mah: 318 },
-    { name: 'Spotify', icon: 'music_note', iconColor: 'text-success', barColor: 'bg-secondary', pct: 14, mah: 274 },
-  ],
-  '24h': [
-    { name: 'Screen (LTPO OLED)', icon: 'smartphone', iconColor: 'text-primary', barColor: 'bg-primary', pct: 34, mah: 1180 },
-    { name: 'Chrome', icon: 'public', iconColor: 'text-primary', barColor: 'bg-primary-container', pct: 15, mah: 520 },
-    { name: 'Spotify', icon: 'music_note', iconColor: 'text-success', barColor: 'bg-secondary', pct: 12, mah: 416 },
-  ],
-  last: [
-    { name: 'Screen (LTPO OLED)', icon: 'smartphone', iconColor: 'text-primary', barColor: 'bg-primary', pct: 26, mah: 265 },
-    { name: 'Chrome', icon: 'public', iconColor: 'text-primary', barColor: 'bg-primary-container', pct: 19, mah: 194 },
-    { name: 'Spotify', icon: 'music_note', iconColor: 'text-success', barColor: 'bg-secondary', pct: 9, mah: 92 },
-  ],
-};
+function toAreaPoints(ys: number[]): string {
+  return `0,70 ${toPolylinePoints(ys)} 300,70`;
+}
 
 export const BatteryTab: React.FC = () => {
   const { telemetry, formatTemp } = useTelemetry();
   const [range, setRange] = useState<BatRange>('6h');
 
-  const cfg = BASE_SERIES[range];
-  const dischargePts = cfg.dischargeX
-    .map((x, i) => `${x},${telemetry.batTabDischargePoints[i] ?? 32}`)
-    .join(' ');
-  const dischargeAreaPts = `${cfg.dischargeX[0]},70 ${dischargePts} 300,70`;
+  const histKey = range === 'last' ? '6h' : range;
+  const pts = telemetry.batteryHistory[histKey];
+  const isCharging = telemetry.batteryCharging === true;
 
   return (
     <main className="flex-1 p-page-margin flex flex-col gap-gutter-md pb-gutter-xl">
-      {/* Battery Charge & Power Overview Card */}
+      {/* Live Battery Charge & Power Overview Card */}
       <article className="bg-surface-container-lowest border border-outline-variant rounded-lg p-gutter-lg flex flex-col gap-gutter-md">
         <header className="flex items-start justify-between gap-gutter-sm">
           <div className="flex flex-col gap-0.5">
             <div className="flex items-baseline gap-gutter-sm">
               <span className="font-headline text-display-lg-mobile text-on-surface tabular-nums">
-                {telemetry.batteryPct}%
+                {telemetry.batteryPct !== null ? `${telemetry.batteryPct}%` : '—'}
               </span>
-              <span className="inline-flex items-center gap-gutter-xs px-gutter-sm py-0.5 rounded-full bg-warning-container text-on-warning-container">
+              <span
+                className={`inline-flex items-center gap-gutter-xs px-gutter-sm py-0.5 rounded-full ${
+                  telemetry.batteryCharging === null
+                    ? 'bg-surface-container text-on-surface-variant'
+                    : isCharging
+                      ? 'bg-success-container text-on-success-container'
+                      : 'bg-warning-container text-on-warning-container'
+                }`}
+              >
                 <span className="material-symbols-outlined text-[14px]" aria-hidden="true">
-                  battery_horiz_075
+                  {isCharging ? 'battery_charging_full' : 'battery_horiz_075'}
                 </span>
-                <span className="font-body text-label-sm">Discharging</span>
+                <span className="font-body text-label-sm">
+                  {telemetry.batteryCharging === null
+                    ? 'Unavailable'
+                    : isCharging
+                      ? 'Charging'
+                      : 'Discharging'}
+                </span>
               </span>
             </div>
             <p className="font-body text-body-sm text-on-surface-variant">
-              ~11h 40m remaining • Screen-on est. 5h 15m
+              {telemetry.batteryRemainingText}
             </p>
           </div>
           <div className="w-10 h-10 rounded-md bg-success-container text-on-success-container flex items-center justify-center shrink-0">
             <span className="material-symbols-outlined text-[22px]" aria-hidden="true">
-              battery_charging_80
+              {isCharging ? 'battery_charging_80' : 'battery_full'}
             </span>
           </div>
         </header>
@@ -112,8 +67,8 @@ export const BatteryTab: React.FC = () => {
         {/* Charge Level Track */}
         <div className="w-full h-3 rounded-full bg-surface-container-high overflow-hidden">
           <div
-            className="h-full rounded-full bg-success"
-            style={{ width: `${telemetry.batteryPct}%` }}
+            className="h-full rounded-full bg-success transition-all duration-300"
+            style={{ width: `${telemetry.batteryPct ?? 0}%` }}
           />
         </div>
 
@@ -128,7 +83,9 @@ export const BatteryTab: React.FC = () => {
             </span>
           </div>
           <span className="font-mono text-mono-md text-on-surface tabular-nums">
-            {telemetry.batteryMa} mA • {telemetry.batteryWatts.toFixed(1)} W
+            {telemetry.batteryMa !== null && telemetry.batteryWatts !== null
+              ? `${telemetry.batteryMa} mA • ${telemetry.batteryWatts.toFixed(1)} W`
+              : 'Requires Android APK'}
           </span>
         </div>
 
@@ -137,45 +94,43 @@ export const BatteryTab: React.FC = () => {
           <div className="bg-surface-container-low border border-outline-variant rounded-md p-gutter-sm flex flex-col gap-0.5">
             <span className="font-body text-body-sm text-on-surface-variant">Temp</span>
             <span className="font-mono text-mono-sm text-on-surface tabular-nums">
-              {formatTemp(telemetry.batteryTempC)}
+              {telemetry.batteryTempC !== null ? formatTemp(telemetry.batteryTempC) : 'APK Req.'}
             </span>
           </div>
           <div className="bg-surface-container-low border border-outline-variant rounded-md p-gutter-sm flex flex-col gap-0.5">
             <span className="font-body text-body-sm text-on-surface-variant">Voltage</span>
             <span className="font-mono text-mono-sm text-on-surface tabular-nums">
-              {telemetry.batteryVoltage.toFixed(2)} V
+              {telemetry.batteryVoltage !== null ? `${telemetry.batteryVoltage.toFixed(2)} V` : 'APK Req.'}
             </span>
           </div>
           <div className="bg-surface-container-low border border-outline-variant rounded-md p-gutter-sm flex flex-col gap-0.5">
             <span className="font-body text-body-sm text-on-surface-variant">Health</span>
             <span className="font-mono text-mono-sm text-success tabular-nums">
-              Good (96%)
+              {telemetry.batteryHealthPct !== null ? `${telemetry.batteryHealthPct}%` : 'APK Req.'}
             </span>
           </div>
         </div>
       </article>
 
-      {/* Battery History Card (Non-collapsible) */}
+      {/* Live Recorded Battery History Card */}
       <article className="bg-surface-container-lowest border border-outline-variant rounded-lg p-gutter-lg flex flex-col gap-gutter-md">
         <header className="flex items-baseline justify-between gap-gutter-sm">
           <h2 className="font-headline text-headline-md text-on-surface">
             Battery History
           </h2>
           <span className="font-mono text-mono-sm text-on-surface-variant tabular-nums">
-            -3.6% / hr avg
+            {telemetry.batterySupported ? 'Live Battery API' : 'API Unsupported'}
           </span>
         </header>
 
         <div className="flex items-center justify-between gap-gutter-sm">
           <div className="flex items-center gap-gutter-md">
             <div className="flex items-center gap-gutter-xs">
-              <span className="w-2.5 h-2.5 rounded-full bg-success" />
-              <span className="font-body text-label-sm text-on-surface">Charging</span>
-            </div>
-            <div className="flex items-center gap-gutter-xs">
-              <span className="w-2.5 h-2.5 rounded-full bg-warning" />
+              <span
+                className={`w-2.5 h-2.5 rounded-full ${isCharging ? 'bg-success' : 'bg-warning'}`}
+              />
               <span className="font-body text-label-sm text-on-surface">
-                Discharging
+                {isCharging ? 'Charging' : 'Level'}
               </span>
             </div>
           </div>
@@ -198,8 +153,8 @@ export const BatteryTab: React.FC = () => {
             <button
               type="button"
               aria-pressed={range === 'last'}
-              aria-label="Since last full charge"
-              title="Since last full charge"
+              aria-label="Current session"
+              title="Current session"
               onClick={() => setRange('last')}
               className={`inline-flex items-center justify-center px-gutter-sm py-0.5 rounded-full transition-colors duration-state-change ${
                 range === 'last'
@@ -219,7 +174,7 @@ export const BatteryTab: React.FC = () => {
             viewBox="0 0 300 72"
             className="w-full h-24 overflow-visible"
             role="img"
-            aria-label="Battery charging and discharging history chart"
+            aria-label="Live battery level history chart"
           >
             <defs>
               <pattern id="grid-battery-tab" width="15" height="14" patternUnits="userSpaceOnUse">
@@ -259,27 +214,14 @@ export const BatteryTab: React.FC = () => {
               0%
             </text>
             <polygon
-              points={cfg.chargeArea}
-              fill="var(--sys-chart-bat-area)"
-              opacity="0.55"
-            />
-            <polygon
-              points={dischargeAreaPts}
-              fill="var(--sys-chart-bat-discharge-area)"
-              opacity="0.75"
+              points={toAreaPoints(pts)}
+              fill={isCharging ? 'var(--sys-chart-bat-area)' : 'var(--sys-chart-bat-discharge-area)'}
+              opacity="0.65"
             />
             <polyline
-              points={cfg.charge}
+              points={toPolylinePoints(pts)}
               fill="none"
-              stroke="var(--sys-success)"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-            <polyline
-              points={dischargePts}
-              fill="none"
-              stroke="var(--sys-warning)"
+              stroke={isCharging ? 'var(--sys-success)' : 'var(--sys-warning)'}
               strokeWidth="2"
               strokeLinecap="round"
               strokeLinejoin="round"
@@ -287,36 +229,23 @@ export const BatteryTab: React.FC = () => {
           </svg>
         </div>
 
-        {/* Last Full Charge Date & Time */}
-        <div className="flex items-center justify-between gap-gutter-sm bg-surface-container-low border border-outline-variant rounded-md px-gutter-md py-gutter-sm">
-          <div className="flex items-center gap-gutter-xs">
-            <span className="material-symbols-outlined text-success text-[18px]" aria-hidden="true">
-              event_available
-            </span>
-            <span className="font-body text-body-sm text-on-surface">
-              Last Full Charge
-            </span>
-          </div>
-          <span className="font-mono text-mono-sm text-on-surface tabular-nums">
-            Dec 12, 2026 • 06:15 AM
-          </span>
-        </div>
-
         <div className="grid grid-cols-2 gap-gutter-sm">
           <div className="bg-surface-container-low border border-outline-variant rounded-md p-gutter-sm flex flex-col gap-0.5">
             <span className="font-body text-body-sm text-on-surface-variant">
-              Screen On
+              Session Active
             </span>
             <span className="font-mono text-mono-md text-on-surface tabular-nums">
-              3h 42m
+              {telemetry.deviceInfo.sessionUptime}
             </span>
           </div>
           <div className="bg-surface-container-low border border-outline-variant rounded-md p-gutter-sm flex flex-col gap-0.5">
             <span className="font-body text-body-sm text-on-surface-variant">
-              Deep Sleep
+              Design Capacity
             </span>
             <span className="font-mono text-mono-md text-on-surface tabular-nums">
-              4h 18m (92%)
+              {telemetry.batteryDesignMah !== null
+                ? `${telemetry.batteryDesignMah.toLocaleString()} mAh`
+                : 'APK Req.'}
             </span>
           </div>
         </div>
@@ -336,35 +265,15 @@ export const BatteryTab: React.FC = () => {
               Per App Battery Usage
             </span>
             <span className="font-mono text-mono-sm text-on-surface-variant truncate">
-              {cfg.durationLabel}
+              APK Required
             </span>
           </div>
         </summary>
 
-        <div className="px-gutter-lg pb-gutter-lg pt-gutter-sm border-t border-outline-variant bg-surface-container-low flex flex-col gap-gutter-sm">
-          {APP_USAGE_BY_RANGE[range].map((app) => (
-            <div
-              key={app.name}
-              className="bg-surface-container-lowest border border-outline-variant rounded-md px-gutter-md py-gutter-sm flex flex-col gap-gutter-xs"
-            >
-              <div className="flex items-center justify-between gap-gutter-sm">
-                <div className="flex items-center gap-gutter-sm min-w-0">
-                  <span className={`material-symbols-outlined ${app.iconColor} text-[18px]`} aria-hidden="true">
-                    {app.icon}
-                  </span>
-                  <span className="font-body text-title-md text-on-surface truncate">
-                    {app.name}
-                  </span>
-                </div>
-                <span className="font-mono text-mono-sm text-primary tabular-nums shrink-0">
-                  {app.pct}% • {app.mah.toLocaleString()} mAh
-                </span>
-              </div>
-              <div className="w-full h-1.5 rounded-full bg-surface-container-high overflow-hidden">
-                <div className={`h-full rounded-full ${app.barColor}`} style={{ width: `${app.pct}%` }} />
-              </div>
-            </div>
-          ))}
+        <div className="px-gutter-lg pb-gutter-lg pt-gutter-sm border-t border-outline-variant bg-surface-container-low">
+          <p className="font-body text-body-sm text-on-surface-variant text-pretty">
+            Android restricts per-app mAh drain history to native system apps/APK bridges with BatteryStats / Usage Access permissions. Your live battery percentage and charging status above are read directly from your device.
+          </p>
         </div>
       </details>
 
@@ -382,7 +291,7 @@ export const BatteryTab: React.FC = () => {
               Cell Specifications
             </span>
             <span className="font-mono text-mono-sm text-on-surface-variant tabular-nums">
-              184 cycles
+              {telemetry.batterySupported ? 'Web Battery API' : 'APK Required'}
             </span>
           </div>
         </summary>
@@ -390,34 +299,28 @@ export const BatteryTab: React.FC = () => {
         <div className="px-gutter-lg pb-gutter-lg pt-gutter-sm border-t border-outline-variant bg-surface-container-low flex flex-col gap-gutter-sm">
           <div className="flex items-center justify-between py-1 border-b border-outline-variant">
             <span className="font-body text-body-sm text-on-surface-variant">
-              Technology
+              Battery Status API
             </span>
             <span className="font-mono text-mono-sm text-on-surface">
-              Li-Ion Polymer
+              {telemetry.batterySupported ? 'Active' : 'Unsupported'}
             </span>
           </div>
           <div className="flex items-center justify-between py-1 border-b border-outline-variant">
             <span className="font-body text-body-sm text-on-surface-variant">
               Design Capacity
             </span>
-            <span className="font-mono text-mono-sm text-on-surface tabular-nums">
-              4,575 mAh
-            </span>
-          </div>
-          <div className="flex items-center justify-between py-1 border-b border-outline-variant">
-            <span className="font-body text-body-sm text-on-surface-variant">
-              Est. Full Capacity
-            </span>
-            <span className="font-mono text-mono-sm text-on-surface tabular-nums">
-              4,392 mAh
+            <span className="font-mono text-mono-sm text-on-surface-variant tabular-nums">
+              {telemetry.batteryDesignMah !== null
+                ? `${telemetry.batteryDesignMah.toLocaleString()} mAh`
+                : 'Requires Android APK'}
             </span>
           </div>
           <div className="flex items-center justify-between py-1">
             <span className="font-body text-body-sm text-on-surface-variant">
-              Fast Charge
+              Instant Current / Temp
             </span>
-            <span className="font-mono text-mono-sm text-on-surface">
-              USB-PD 3.0 PPS (30W)
+            <span className="font-mono text-mono-sm text-on-surface-variant">
+              {telemetry.batteryMa !== null ? `${telemetry.batteryMa} mA` : 'Requires Android APK'}
             </span>
           </div>
         </div>

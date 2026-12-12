@@ -1,9 +1,12 @@
 import React, { useState } from 'react';
+import { useTelemetry } from '../context/TelemetryContext';
 
 const DEVICE_SECTIONS = ['soc', 'memory', 'display', 'os'] as const;
 type DeviceSection = (typeof DEVICE_SECTIONS)[number];
 
 export const DeviceInfoTab: React.FC = () => {
+  const { telemetry } = useTelemetry();
+  const { deviceInfo } = telemetry;
   const [openMap, setOpenMap] = useState<Partial<Record<DeviceSection, boolean>>>({});
 
   const toggleSection = (key: DeviceSection) => {
@@ -14,7 +17,7 @@ export const DeviceInfoTab: React.FC = () => {
 
   return (
     <main className="flex-1 p-page-margin flex flex-col gap-gutter-md pb-gutter-xl">
-      {/* Device Identity Card */}
+      {/* Live Device Identity Card */}
       <article className="bg-surface-container-lowest border border-outline-variant rounded-lg p-gutter-lg flex flex-col gap-gutter-md">
         <header className="flex items-start justify-between gap-gutter-sm">
           <div className="flex items-center gap-gutter-md min-w-0">
@@ -25,25 +28,25 @@ export const DeviceInfoTab: React.FC = () => {
             </div>
             <div className="flex flex-col min-w-0">
               <h2 className="font-headline text-headline-md text-on-surface truncate">
-                Pixel 8 Pro
+                {deviceInfo.model}
               </h2>
               <p className="font-mono text-mono-sm text-on-surface-variant truncate">
-                Google • husky • arm64-v8a
+                {deviceInfo.manufacturer} • {deviceInfo.architecture}
               </p>
             </div>
           </div>
           <span className="px-gutter-sm py-0.5 rounded-full bg-success-container text-on-success-container shrink-0">
-            <span className="font-body text-label-sm">Android 17</span>
+            <span className="font-body text-label-sm">{deviceInfo.osLabel}</span>
           </span>
         </header>
 
         <div className="grid grid-cols-2 gap-gutter-sm pt-gutter-xs border-t border-outline-variant">
           <div className="bg-surface-container-low border border-outline-variant rounded-md p-gutter-sm flex flex-col gap-0.5">
             <span className="font-body text-body-sm text-on-surface-variant">
-              System Uptime
+              Session Uptime
             </span>
             <span className="font-mono text-mono-md text-on-surface tabular-nums">
-              4d 11h 24m
+              {deviceInfo.sessionUptime}
             </span>
           </div>
           <div className="bg-surface-container-low border border-outline-variant rounded-md p-gutter-sm flex flex-col gap-0.5">
@@ -51,7 +54,7 @@ export const DeviceInfoTab: React.FC = () => {
               Security Patch
             </span>
             <span className="font-mono text-mono-md text-on-surface tabular-nums">
-              Dec 5, 2026
+              {deviceInfo.securityPatch ?? 'APK Req.'}
             </span>
           </div>
         </div>
@@ -112,7 +115,7 @@ export const DeviceInfoTab: React.FC = () => {
               SoC &amp; Compute
             </span>
             <span className="font-mono text-mono-sm text-primary">
-              Tensor G3 (4nm)
+              {deviceInfo.logicalCores} Logical Cores
             </span>
           </div>
         </summary>
@@ -120,32 +123,26 @@ export const DeviceInfoTab: React.FC = () => {
         <div className="px-gutter-lg pb-gutter-lg pt-gutter-sm border-t border-outline-variant bg-surface-container-low flex flex-col gap-gutter-sm">
           <div className="flex items-center justify-between py-1 border-b border-outline-variant">
             <span className="font-body text-body-sm text-on-surface-variant">
-              Processor
+              Hardware Concurrency
             </span>
-            <span className="font-mono text-mono-sm text-on-surface">
-              Google Tensor G3
+            <span className="font-mono text-mono-sm text-on-surface tabular-nums">
+              {deviceInfo.logicalCores} Threads
             </span>
           </div>
           <div className="flex items-center justify-between py-1 border-b border-outline-variant">
             <span className="font-body text-body-sm text-on-surface-variant">
-              CPU Topology
+              Architecture
             </span>
             <span className="font-mono text-mono-sm text-on-surface">
-              1x X3 • 4x A715 • 4x A510
-            </span>
-          </div>
-          <div className="flex items-center justify-between py-1 border-b border-outline-variant">
-            <span className="font-body text-body-sm text-on-surface-variant">GPU</span>
-            <span className="font-mono text-mono-sm text-on-surface">
-              Mali-G715 MC7
+              {deviceInfo.architecture}
             </span>
           </div>
           <div className="flex items-center justify-between py-1">
             <span className="font-body text-body-sm text-on-surface-variant">
-              Instruction Set
+              SoC Model
             </span>
-            <span className="font-mono text-mono-sm text-on-surface">
-              ARMv9-A (64-bit)
+            <span className="font-mono text-mono-sm text-on-surface-variant">
+              {deviceInfo.socName ?? 'Requires Android APK'}
             </span>
           </div>
         </div>
@@ -174,7 +171,7 @@ export const DeviceInfoTab: React.FC = () => {
               Memory &amp; Storage
             </span>
             <span className="font-mono text-mono-sm text-on-surface-variant truncate">
-              12 / 256 GB
+              {deviceInfo.deviceMemoryGb ? `${deviceInfo.deviceMemoryGb} GB RAM` : 'Web Quota'}
             </span>
           </div>
         </summary>
@@ -182,34 +179,30 @@ export const DeviceInfoTab: React.FC = () => {
         <div className="px-gutter-lg pb-gutter-lg pt-gutter-sm border-t border-outline-variant bg-surface-container-low flex flex-col gap-gutter-sm">
           <div className="flex items-center justify-between py-1 border-b border-outline-variant">
             <span className="font-body text-body-sm text-on-surface-variant">
-              System RAM
-            </span>
-            <span className="font-mono text-mono-sm text-on-surface">
-              12 GB LPDDR5X
-            </span>
-          </div>
-          <div className="flex items-center justify-between py-1 border-b border-outline-variant">
-            <span className="font-body text-body-sm text-on-surface-variant">
-              ZRAM Swap
+              Device RAM (Browser Hint)
             </span>
             <span className="font-mono text-mono-sm text-on-surface tabular-nums">
-              4.0 GB (LZ4)
+              {deviceInfo.deviceMemoryGb ? `${deviceInfo.deviceMemoryGb} GB` : 'Unavailable'}
             </span>
           </div>
           <div className="flex items-center justify-between py-1 border-b border-outline-variant">
             <span className="font-body text-body-sm text-on-surface-variant">
-              Internal Flash
+              JS Heap Used / Limit
             </span>
-            <span className="font-mono text-mono-sm text-on-surface">
-              256 GB UFS 3.1
+            <span className="font-mono text-mono-sm text-on-surface tabular-nums">
+              {telemetry.selfRamMb !== null
+                ? `${telemetry.selfRamMb} / ${telemetry.jsHeapLimitMb ?? '—'} MB`
+                : 'Unavailable'}
             </span>
           </div>
           <div className="flex items-center justify-between py-1">
             <span className="font-body text-body-sm text-on-surface-variant">
-              Encryption
+              Web Storage Quota
             </span>
-            <span className="font-mono text-mono-sm text-success">
-              File-Based (AES-256)
+            <span className="font-mono text-mono-sm text-on-surface tabular-nums">
+              {telemetry.webStorageQuotaGb !== null
+                ? `${telemetry.webStorageQuotaGb} GB`
+                : 'Reading...'}
             </span>
           </div>
         </div>
@@ -235,43 +228,37 @@ export const DeviceInfoTab: React.FC = () => {
           </span>
           <div className="flex-1 min-w-0 flex items-baseline justify-between gap-gutter-sm">
             <span className="font-headline text-headline-md text-on-surface shrink-0">
-              Display &amp; Sensors
+              Display &amp; Refresh
             </span>
-            <span className="font-mono text-mono-sm text-on-surface-variant truncate">
-              120 Hz • 24
+            <span className="font-mono text-mono-sm text-primary truncate tabular-nums">
+              {deviceInfo.refreshRateHz} Hz • {deviceInfo.dpr}x DPR
             </span>
           </div>
         </summary>
 
         <div className="px-gutter-lg pb-gutter-lg pt-gutter-sm border-t border-outline-variant bg-surface-container-low flex flex-col gap-gutter-sm">
           <div className="flex items-center justify-between py-1 border-b border-outline-variant">
-            <span className="font-body text-body-sm text-on-surface-variant">Panel</span>
-            <span className="font-mono text-mono-sm text-on-surface">
-              6.7&quot; LTPO OLED
+            <span className="font-body text-body-sm text-on-surface-variant">
+              Physical Pixels
+            </span>
+            <span className="font-mono text-mono-sm text-on-surface tabular-nums">
+              {deviceInfo.screenResolution}
             </span>
           </div>
           <div className="flex items-center justify-between py-1 border-b border-outline-variant">
             <span className="font-body text-body-sm text-on-surface-variant">
-              Resolution
+              Density Scale (DPR)
             </span>
             <span className="font-mono text-mono-sm text-on-surface tabular-nums">
-              1344 × 2992 (489 dpi)
-            </span>
-          </div>
-          <div className="flex items-center justify-between py-1 border-b border-outline-variant">
-            <span className="font-body text-body-sm text-on-surface-variant">
-              Refresh Rate
-            </span>
-            <span className="font-mono text-mono-sm text-on-surface tabular-nums">
-              1–120 Hz Adaptive
+              {deviceInfo.dpr}x
             </span>
           </div>
           <div className="flex items-center justify-between py-1">
             <span className="font-body text-body-sm text-on-surface-variant">
-              Active Sensors
+              Live Measured Refresh
             </span>
-            <span className="font-mono text-mono-sm text-on-surface tabular-nums">
-              24 (Gyro, Barometer...)
+            <span className="font-mono text-mono-sm text-success tabular-nums">
+              {deviceInfo.refreshRateHz} Hz
             </span>
           </div>
         </div>
@@ -297,10 +284,10 @@ export const DeviceInfoTab: React.FC = () => {
           </span>
           <div className="flex-1 min-w-0 flex items-baseline justify-between gap-gutter-sm">
             <span className="font-headline text-headline-md text-on-surface">
-              OS &amp; Kernel
+              OS &amp; Runtime
             </span>
-            <span className="font-mono text-mono-sm text-on-surface-variant">
-              API 37 • Enforcing
+            <span className="font-mono text-mono-sm text-on-surface-variant truncate">
+              {deviceInfo.userAgentVersion}
             </span>
           </div>
         </summary>
@@ -308,29 +295,35 @@ export const DeviceInfoTab: React.FC = () => {
         <div className="px-gutter-lg pb-gutter-lg pt-gutter-sm border-t border-outline-variant bg-surface-container-low flex flex-col gap-gutter-sm">
           <div className="flex items-center justify-between py-1 border-b border-outline-variant">
             <span className="font-body text-body-sm text-on-surface-variant">
-              Build ID
+              Platform OS
             </span>
             <span className="font-mono text-mono-sm text-on-surface">
-              BP2A.261105.012
-            </span>
-          </div>
-          <div className="flex items-center justify-between py-1 border-b border-outline-variant">
-            <span className="font-body text-body-sm text-on-surface-variant">Kernel</span>
-            <span className="font-mono text-mono-sm text-on-surface">
-              6.6.42-android17-4k
+              {deviceInfo.osLabel}
             </span>
           </div>
           <div className="flex items-center justify-between py-1 border-b border-outline-variant">
             <span className="font-body text-body-sm text-on-surface-variant">
-              SELinux
+              WebEngine
             </span>
-            <span className="font-mono text-mono-sm text-success">Enforcing</span>
+            <span className="font-mono text-mono-sm text-on-surface">
+              {deviceInfo.userAgentVersion}
+            </span>
+          </div>
+          <div className="flex items-center justify-between py-1 border-b border-outline-variant">
+            <span className="font-body text-body-sm text-on-surface-variant">
+              Kernel / Build ID
+            </span>
+            <span className="font-mono text-mono-sm text-on-surface-variant">
+              {deviceInfo.kernelVersion ?? 'Requires Android APK'}
+            </span>
           </div>
           <div className="flex items-center justify-between py-1">
             <span className="font-body text-body-sm text-on-surface-variant">
-              Bootloader
+              SELinux
             </span>
-            <span className="font-mono text-mono-sm text-on-surface">Locked</span>
+            <span className="font-mono text-mono-sm text-on-surface-variant">
+              {deviceInfo.selinuxStatus ?? 'Requires Android APK'}
+            </span>
           </div>
         </div>
       </details>

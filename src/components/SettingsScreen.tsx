@@ -20,6 +20,7 @@ export const SettingsScreen: React.FC = () => {
     grantedCount,
     permissions,
     resetPreferences,
+    telemetry,
   } = useTelemetry();
 
   const [resetDone, setResetDone] = useState(false);
@@ -77,7 +78,9 @@ export const SettingsScreen: React.FC = () => {
                 SYSMAIN Telemetry
               </span>
               <span className="font-mono text-mono-sm text-on-surface-variant truncate">
-                SELF PID: 14820 • Polling Active
+                {telemetry.source === 'native-bridge'
+                  ? 'APK Native Bridge • Live'
+                  : 'Web API Telemetry • Live'}
               </span>
             </div>
           </div>

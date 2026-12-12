@@ -1,13 +1,15 @@
 import React, { useState } from 'react';
 import { useTelemetry } from '../context/TelemetryContext';
 
-function toPolylinePoints(ys: number[], step: number): string {
-  return ys.map((y, idx) => `${idx * step},${y}`).join(' ');
+function toPolylinePoints(ys: number[]): string {
+  if (ys.length === 0) return '0,68 300,68';
+  if (ys.length === 1) return `0,${ys[0]} 300,${ys[0]}`;
+  const step = 300 / (ys.length - 1);
+  return ys.map((y, idx) => `${Math.round(idx * step)},${y}`).join(' ');
 }
 
-function toAreaPoints(ys: number[], step: number): string {
-  const line = toPolylinePoints(ys, step);
-  return `0,70 ${line} 300,70`;
+function toAreaPoints(ys: number[]): string {
+  return `0,70 ${toPolylinePoints(ys)} 300,70`;
 }
 
 const SUMMARY_SECTIONS = ['cpu', 'ram', 'storage', 'battery', 'network'] as const;
@@ -41,16 +43,36 @@ export const SummaryTab: React.FC = () => {
   const netSeries = telemetry.netHistory[netTf];
 
   const totalNet = telemetry.netDownKbps + telemetry.netUpKbps;
-  const usedStorage = cacheCleared ? 133.3 : 142.0;
-  const freeStorage = cacheCleared ? 122.7 : 114.0;
-  const storagePct = cacheCleared ? 52 : 55;
-  const availRam = Math.max(1.2, Number((12 - telemetry.ramUsedGb).toFixed(1)));
+  const isNative = telemetry.source === 'native-bridge';
+
+  const storagePct =
+    telemetry.nativeStorageTotalGb && telemetry.nativeStorageUsedGb !== null
+      ? Math.round((telemetry.nativeStorageUsedGb / telemetry.nativeStorageTotalGb) * 100)
+      : telemetry.webStoragePct ?? 0;
+
+  const storageSubtitle =
+    telemetry.nativeStorageTotalGb && telemetry.nativeStorageUsedGb !== null
+      ? `${telemetry.nativeStorageUsedGb.toFixed(1)} / ${telemetry.nativeStorageTotalGb} GB • Device`
+      : telemetry.webStorageUsedMb !== null && telemetry.webStorageQuotaGb !== null
+        ? `${telemetry.webStorageUsedMb} MB / ${telemetry.webStorageQuotaGb} GB • Web Quota`
+        : 'Reading storage estimate...';
+
+  const ramSubtitle =
+    telemetry.ramUsedGb !== null && telemetry.ramTotalGb !== null
+      ? `${telemetry.ramUsedGb.toFixed(1)} / ${telemetry.ramTotalGb} GB • System`
+      : telemetry.selfRamMb !== null
+        ? `Heap ${telemetry.selfRamMb} MB${telemetry.ramTotalGb ? ` • ${telemetry.ramTotalGb} GB Device` : ''}`
+        : telemetry.ramTotalGb
+          ? `${telemetry.ramTotalGb} GB Device`
+          : 'Browser Memory';
+
+  const batPct = telemetry.batteryPct ?? 0;
 
   return (
     <main className="flex-1 p-page-margin flex flex-col gap-gutter-md pb-gutter-xl">
       <div className="flex items-center justify-between gap-gutter-sm px-gutter-xs">
         <span className="font-body text-label-sm text-on-surface-variant uppercase">
-          System Overview
+          {isNative ? 'Live Device Telemetry' : 'Live Web Telemetry'}
         </span>
         <div className="flex items-center gap-gutter-xs">
           {!allOpen && (
@@ -107,7 +129,8 @@ export const SummaryTab: React.FC = () => {
                   CPU
                 </span>
                 <span className="font-body text-body-sm text-on-surface-variant truncate">
-                  TENSOR G3 (4nm) - 8 CORES
+                  {telemetry.deviceInfo.socName ??
+                    `${telemetry.logicalCores} LOGICAL CORES (${telemetry.deviceInfo.architecture})`}
                 </span>
               </div>
               <span className="font-mono text-mono-md text-primary tabular-nums shrink-0">
@@ -124,10 +147,9 @@ export const SummaryTab: React.FC = () => {
         </summary>
 
         <div className="px-gutter-lg pb-gutter-lg pt-gutter-md border-t border-outline-variant bg-surface-container-low flex flex-col gap-gutter-md">
-          {/* CPU History Graph Header + Timeframe Chips */}
           <div className="flex items-center justify-between gap-gutter-sm">
             <span className="font-body text-label-lg text-on-surface">
-              CPU Load History
+              {isNative ? 'CPU Load History' : 'Main-Thread Load History'}
             </span>
             <div className="flex items-center gap-gutter-xs" role="group" aria-label="CPU graph timeframe">
               {(['15s', '30s', '1m'] as const).map((tf) => (
@@ -148,13 +170,12 @@ export const SummaryTab: React.FC = () => {
             </div>
           </div>
 
-          {/* CPU SVG Graph */}
           <div className="bg-surface-container-lowest border border-outline-variant rounded-md p-gutter-sm">
             <svg
               viewBox="0 0 300 72"
               className="w-full h-24 overflow-visible"
               role="img"
-              aria-label="CPU load history line chart"
+              aria-label="Live CPU load history line chart"
             >
               <defs>
                 <pattern id="grid-cpu" width="15" height="14" patternUnits="userSpaceOnUse">
@@ -194,12 +215,12 @@ export const SummaryTab: React.FC = () => {
                 0%
               </text>
               <polygon
-                points={toAreaPoints(cpuPts, 30)}
+                points={toAreaPoints(cpuPts)}
                 fill="var(--sys-chart-cpu-area)"
                 opacity="0.55"
               />
               <polyline
-                points={toPolylinePoints(cpuPts, 30)}
+                points={toPolylinePoints(cpuPts)}
                 fill="none"
                 stroke="var(--sys-primary)"
                 strokeWidth="2"
@@ -209,119 +230,60 @@ export const SummaryTab: React.FC = () => {
             </svg>
           </div>
 
-          {/* Individual Cores Grouped by Clusters */}
-          <div className="flex flex-col gap-gutter-sm">
-            <span className="font-body text-label-lg text-on-surface">
-              Clusters &amp; Individual Cores
-            </span>
-
-            {/* Performance Cluster */}
-            <div className="bg-surface-container-lowest border border-outline-variant rounded-md p-gutter-sm flex flex-col gap-gutter-xs">
-              <div className="flex items-center justify-between">
-                <span className="font-body text-label-sm text-primary uppercase">
-                  Performance
-                </span>
-                <span className="font-mono text-mono-sm text-on-surface-variant tabular-nums">
-                  1x Cortex-X3
-                </span>
-              </div>
-              <div className="grid grid-cols-1 gap-gutter-xs">
-                <div className="flex items-center justify-between gap-gutter-sm bg-surface-container-low rounded-sm px-gutter-sm py-1.5">
+          {/* Core Telemetry */}
+          {telemetry.coreFreqsMhz && telemetry.coreLoadsPct ? (
+            <div className="grid grid-cols-2 gap-gutter-xs">
+              {telemetry.coreFreqsMhz.map((freq, idx) => (
+                <div
+                  key={idx}
+                  className="bg-surface-container-lowest border border-outline-variant rounded-md px-gutter-sm py-1.5 flex items-center justify-between"
+                >
                   <span className="font-mono text-mono-sm text-on-surface">
-                    Core 0 (X3)
+                    Core {idx}
                   </span>
                   <span className="font-mono text-mono-sm text-on-surface-variant tabular-nums">
-                    {telemetry.cores.x3Freq.toLocaleString()} MHz
+                    {freq} MHz
                   </span>
                   <span className="font-mono text-mono-sm text-primary tabular-nums">
-                    {telemetry.cores.x3Load}%
+                    {telemetry.coreLoadsPct?.[idx] ?? 0}%
                   </span>
                 </div>
-              </div>
+              ))}
             </div>
-
-            {/* Balanced Cluster */}
+          ) : (
             <div className="bg-surface-container-lowest border border-outline-variant rounded-md p-gutter-sm flex flex-col gap-gutter-xs">
               <div className="flex items-center justify-between">
-                <span className="font-body text-label-sm text-secondary uppercase">
-                  Balanced
+                <span className="font-body text-body-sm text-on-surface-variant">
+                  Hardware Concurrency
                 </span>
-                <span className="font-mono text-mono-sm text-on-surface-variant tabular-nums">
-                  3x Cortex-A715
+                <span className="font-mono text-mono-sm text-on-surface tabular-nums">
+                  {telemetry.logicalCores} Cores
                 </span>
               </div>
-              <div className="grid grid-cols-3 gap-gutter-xs">
-                {[0, 1, 2].map((idx) => (
-                  <div
-                    key={idx}
-                    className="bg-surface-container-low rounded-sm p-gutter-xs flex flex-col items-center"
-                  >
-                    <span className="font-mono text-mono-sm text-on-surface">
-                      Core {idx + 1}
-                    </span>
-                    <span className="font-mono text-mono-sm text-on-surface-variant tabular-nums">
-                      {telemetry.cores.a715Freqs[idx].toFixed(2)} GHz
-                    </span>
-                    <span className="font-mono text-mono-sm text-secondary tabular-nums">
-                      {telemetry.cores.a715Loads[idx]}%
-                    </span>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {/* Efficiency Cluster */}
-            <div className="bg-surface-container-lowest border border-outline-variant rounded-md p-gutter-sm flex flex-col gap-gutter-xs">
               <div className="flex items-center justify-between">
-                <span className="font-body text-label-sm text-on-surface-variant uppercase">
-                  Efficiency
+                <span className="font-body text-body-sm text-on-surface-variant">
+                  Per-Core Clocks (/proc/stat)
                 </span>
-                <span className="font-mono text-mono-sm text-on-surface-variant tabular-nums">
-                  4x Cortex-A510
+                <span className="font-mono text-mono-sm text-on-surface-variant">
+                  Requires Android APK
                 </span>
-              </div>
-              <div className="grid grid-cols-4 gap-gutter-xs">
-                {(['1.70G', '1.70G', '1.45G', '1.20G'] as const).map((freq, idx) => (
-                  <div
-                    key={idx}
-                    className="bg-surface-container-low rounded-sm p-gutter-xs flex flex-col items-center"
-                  >
-                    <span className="font-mono text-mono-sm text-on-surface">
-                      C{idx + 4}
-                    </span>
-                    <span className="font-mono text-mono-sm text-on-surface-variant tabular-nums">
-                      {freq}
-                    </span>
-                    <span className="font-mono text-mono-sm text-primary tabular-nums">
-                      {telemetry.cores.a510Loads[idx]}%
-                    </span>
-                  </div>
-                ))}
               </div>
             </div>
-          </div>
+          )}
 
-          {/* Thermal Throttling Status & Temp */}
+          {/* Thermal Status */}
           <div className="flex items-center justify-between gap-gutter-sm bg-surface-container-lowest border border-outline-variant rounded-md px-gutter-md py-gutter-sm">
             <div className="flex items-center gap-gutter-xs">
-              <span className="material-symbols-outlined text-success text-[18px]" aria-hidden="true">
+              <span className="material-symbols-outlined text-primary text-[18px]" aria-hidden="true">
                 thermostat
               </span>
               <span className="font-body text-body-sm text-on-surface">
-                Thermal Throttling
+                SoC Temperature
               </span>
             </div>
-            <div className="flex items-center gap-gutter-sm">
-              <span className="inline-flex items-center gap-gutter-xs px-gutter-sm py-0.5 rounded-full bg-success-container text-on-success-container">
-                <span className="material-symbols-outlined text-[14px]" aria-hidden="true">
-                  check_circle
-                </span>
-                <span className="font-body text-label-sm">None</span>
-              </span>
-              <span className="font-mono text-mono-md text-on-surface tabular-nums">
-                {formatTemp(telemetry.cpuTempC)}
-              </span>
-            </div>
+            <span className="font-mono text-mono-md text-on-surface tabular-nums">
+              {telemetry.cpuTempC !== null ? formatTemp(telemetry.cpuTempC) : 'APK Req.'}
+            </span>
           </div>
 
           <div className="flex justify-end">
@@ -364,17 +326,17 @@ export const SummaryTab: React.FC = () => {
                   RAM
                 </span>
                 <span className="font-body text-body-sm text-on-surface-variant truncate">
-                  {telemetry.ramUsedGb.toFixed(1)} / 12 GB • LPDDR5X
+                  {ramSubtitle}
                 </span>
               </div>
               <span className="font-mono text-mono-md text-primary tabular-nums shrink-0">
-                {telemetry.ramPct}%
+                {telemetry.ramPct !== null ? `${telemetry.ramPct}%` : '—'}
               </span>
             </div>
             <div className="w-full h-2 rounded-full bg-surface-container-high overflow-hidden">
               <div
                 className="h-full rounded-full bg-primary-container transition-all duration-300"
-                style={{ width: `${telemetry.ramPct}%` }}
+                style={{ width: `${telemetry.ramPct ?? 0}%` }}
               />
             </div>
           </div>
@@ -383,7 +345,7 @@ export const SummaryTab: React.FC = () => {
         <div className="px-gutter-lg pb-gutter-lg pt-gutter-md border-t border-outline-variant bg-surface-container-low flex flex-col gap-gutter-md">
           <div className="flex items-center justify-between gap-gutter-sm">
             <span className="font-body text-label-lg text-on-surface">
-              RAM Usage History
+              {isNative ? 'RAM Usage History' : 'JS Heap Usage History'}
             </span>
             <div className="flex items-center gap-gutter-xs" role="group" aria-label="RAM graph timeframe">
               {(['15s', '30s', '1m'] as const).map((tf) => (
@@ -409,7 +371,7 @@ export const SummaryTab: React.FC = () => {
               viewBox="0 0 300 72"
               className="w-full h-24 overflow-visible"
               role="img"
-              aria-label="RAM usage history line chart"
+              aria-label="Live memory usage history line chart"
             >
               <defs>
                 <pattern id="grid-ram" width="15" height="14" patternUnits="userSpaceOnUse">
@@ -440,21 +402,21 @@ export const SummaryTab: React.FC = () => {
                 strokeDasharray="2 2"
               />
               <text x="4" y="10" fill="var(--sys-chart-text)" fontSize="9" fontFamily="Spline Sans Mono">
-                12 GB
+                100%
               </text>
               <text x="4" y="33" fill="var(--sys-chart-text)" fontSize="9" fontFamily="Spline Sans Mono">
-                6 GB
+                50%
               </text>
               <text x="4" y="67" fill="var(--sys-chart-text)" fontSize="9" fontFamily="Spline Sans Mono">
-                0 GB
+                0%
               </text>
               <polygon
-                points={toAreaPoints(ramPts, 50)}
+                points={toAreaPoints(ramPts)}
                 fill="var(--sys-chart-cpu-area)"
                 opacity="0.55"
               />
               <polyline
-                points={toPolylinePoints(ramPts, 50)}
+                points={toPolylinePoints(ramPts)}
                 fill="none"
                 stroke="var(--sys-primary)"
                 strokeWidth="2"
@@ -467,34 +429,35 @@ export const SummaryTab: React.FC = () => {
           <div className="grid grid-cols-2 gap-gutter-sm">
             <div className="bg-surface-container-lowest border border-outline-variant rounded-md p-gutter-sm flex flex-col gap-0.5">
               <span className="font-body text-body-sm text-on-surface-variant">
-                Available
+                Device RAM Hint
               </span>
               <span className="font-mono text-mono-md text-on-surface tabular-nums">
-                {availRam.toFixed(1)} GB
+                {telemetry.ramTotalGb !== null ? `${telemetry.ramTotalGb} GB` : 'Unavailable'}
               </span>
             </div>
             <div className="bg-surface-container-lowest border border-outline-variant rounded-md p-gutter-sm flex flex-col gap-0.5">
               <span className="font-body text-body-sm text-on-surface-variant">
-                Cached
+                JS Heap Used
               </span>
               <span className="font-mono text-mono-md text-on-surface tabular-nums">
-                2.1 GB
+                {telemetry.selfRamMb !== null ? `${telemetry.selfRamMb} MB` : 'Unavailable'}
               </span>
             </div>
             <div className="bg-surface-container-lowest border border-outline-variant rounded-md p-gutter-sm flex flex-col gap-0.5">
               <span className="font-body text-body-sm text-on-surface-variant">
-                Active
+                Heap Allocated
               </span>
               <span className="font-mono text-mono-md text-on-surface tabular-nums">
-                {(telemetry.ramUsedGb - 2.1).toFixed(1)} GB
+                {telemetry.jsHeapTotalMb !== null ? `${telemetry.jsHeapTotalMb} MB` : 'Unavailable'}
               </span>
             </div>
             <div className="bg-surface-container-lowest border border-outline-variant rounded-md p-gutter-sm flex flex-col gap-0.5">
               <span className="font-body text-body-sm text-on-surface-variant">
-                ZRAM / Swap
+                {isNative ? 'ZRAM / Swap' : 'Heap Limit'}
               </span>
               <span className="font-mono text-mono-md text-on-surface tabular-nums">
-                1.4 / 4.0 GB
+                {telemetry.ramSwapText ??
+                  (telemetry.jsHeapLimitMb !== null ? `${telemetry.jsHeapLimitMb} MB` : 'Unavailable')}
               </span>
             </div>
           </div>
@@ -526,7 +489,7 @@ export const SummaryTab: React.FC = () => {
                   STORAGE
                 </span>
                 <span className="font-body text-body-sm text-on-surface-variant truncate">
-                  {Math.round(usedStorage)} / 256 GB • UFS 3.1
+                  {storageSubtitle}
                 </span>
               </div>
               <span className="font-mono text-mono-md text-primary tabular-nums shrink-0">
@@ -546,21 +509,35 @@ export const SummaryTab: React.FC = () => {
           <div className="grid grid-cols-2 gap-gutter-sm">
             <div className="bg-surface-container-lowest border border-outline-variant rounded-md p-gutter-sm flex flex-col gap-0.5">
               <span className="font-body text-body-sm text-on-surface-variant">
-                Used Space
+                {isNative ? 'Device Used' : 'App Origin Used'}
               </span>
               <span className="font-mono text-mono-md text-on-surface tabular-nums">
-                {usedStorage.toFixed(1)} GB
+                {telemetry.nativeStorageUsedGb !== null
+                  ? `${telemetry.nativeStorageUsedGb.toFixed(1)} GB`
+                  : telemetry.webStorageUsedMb !== null
+                    ? `${telemetry.webStorageUsedMb} MB`
+                    : '—'}
               </span>
             </div>
             <div className="bg-surface-container-lowest border border-outline-variant rounded-md p-gutter-sm flex flex-col gap-0.5">
               <span className="font-body text-body-sm text-on-surface-variant">
-                Free Space
+                {isNative ? 'Device Total' : 'Browser Quota'}
               </span>
               <span className="font-mono text-mono-md text-success tabular-nums">
-                {freeStorage.toFixed(1)} GB
+                {telemetry.nativeStorageTotalGb !== null
+                  ? `${telemetry.nativeStorageTotalGb} GB`
+                  : telemetry.webStorageQuotaGb !== null
+                    ? `${telemetry.webStorageQuotaGb} GB`
+                    : '—'}
               </span>
             </div>
           </div>
+
+          {cacheCleared && (
+            <p className="font-body text-body-sm text-success">
+              Web cache storage cleared and storage estimate refreshed.
+            </p>
+          )}
 
           <div className="flex justify-end">
             <button
@@ -602,51 +579,68 @@ export const SummaryTab: React.FC = () => {
                   BATTERY
                 </span>
                 <span className="font-body text-body-sm text-on-surface-variant truncate">
-                  4,575 mAh • Li-Ion • Good 96%
+                  {telemetry.batteryCharging === null
+                    ? telemetry.batteryRemainingText
+                    : telemetry.batteryCharging
+                      ? `Charging • ${telemetry.batteryRemainingText}`
+                      : `Discharging • ${telemetry.batteryRemainingText}`}
                 </span>
               </div>
               <span className="font-mono text-mono-md text-success tabular-nums shrink-0">
-                {telemetry.batteryPct}%
+                {telemetry.batteryPct !== null ? `${telemetry.batteryPct}%` : '—'}
               </span>
             </div>
             <div className="w-full h-2 rounded-full bg-surface-container-high overflow-hidden">
               <div
-                className="h-full rounded-full bg-success"
-                style={{ width: `${telemetry.batteryPct}%` }}
+                className="h-full rounded-full bg-success transition-all duration-300"
+                style={{ width: `${batPct}%` }}
               />
             </div>
           </div>
         </summary>
 
         <div className="px-gutter-lg pb-gutter-lg pt-gutter-md border-t border-outline-variant bg-surface-container-low flex flex-col gap-gutter-md">
-          {/* Power Status & Remaining Estimate */}
           <div className="bg-surface-container-lowest border border-outline-variant rounded-md px-gutter-md py-gutter-sm flex items-center justify-between gap-gutter-sm">
             <div className="flex flex-col gap-0.5 min-w-0">
               <div className="flex items-center gap-gutter-xs">
-                <span className="inline-flex items-center gap-gutter-xs px-gutter-sm py-0.5 rounded-full bg-warning-container text-on-warning-container">
+                <span
+                  className={`inline-flex items-center gap-gutter-xs px-gutter-sm py-0.5 rounded-full ${
+                    telemetry.batteryCharging
+                      ? 'bg-success-container text-on-success-container'
+                      : 'bg-warning-container text-on-warning-container'
+                  }`}
+                >
                   <span className="material-symbols-outlined text-[14px]" aria-hidden="true">
-                    battery_horiz_075
+                    {telemetry.batteryCharging ? 'battery_charging_full' : 'battery_horiz_075'}
                   </span>
-                  <span className="font-body text-label-sm">Discharging</span>
+                  <span className="font-body text-label-sm">
+                    {telemetry.batteryCharging === null
+                      ? 'Unavailable'
+                      : telemetry.batteryCharging
+                        ? 'Charging'
+                        : 'Discharging'}
+                  </span>
                 </span>
               </div>
               <span className="font-body text-body-sm text-on-surface-variant truncate">
-                ~11h 40m remaining
+                {telemetry.batteryRemainingText}
               </span>
             </div>
             <div className="flex flex-col items-end shrink-0">
               <span className="font-mono text-mono-md text-on-surface tabular-nums">
-                {telemetry.batteryMa} mA
+                {telemetry.batteryMa !== null ? `${telemetry.batteryMa} mA` : '— mA'}
               </span>
               <span className="font-mono text-mono-sm text-on-surface-variant tabular-nums">
-                {telemetry.batteryWatts.toFixed(1)} W draw
+                {telemetry.batteryWatts !== null
+                  ? `${telemetry.batteryWatts.toFixed(1)} W draw`
+                  : 'APK Req.'}
               </span>
             </div>
           </div>
 
           <div className="flex items-center justify-between gap-gutter-sm">
             <span className="font-body text-label-lg text-on-surface">
-              Battery History
+              Recorded Level History
             </span>
             <div className="flex items-center gap-gutter-xs" role="group" aria-label="Battery graph timeframe">
               {(['6h', '12h', '24h', '1w'] as const).map((tf) => (
@@ -672,7 +666,7 @@ export const SummaryTab: React.FC = () => {
               viewBox="0 0 300 72"
               className="w-full h-24 overflow-visible"
               role="img"
-              aria-label="Battery level history line chart"
+              aria-label="Live battery level history chart"
             >
               <defs>
                 <pattern id="grid-battery" width="15" height="14" patternUnits="userSpaceOnUse">
@@ -712,12 +706,12 @@ export const SummaryTab: React.FC = () => {
                 0%
               </text>
               <polygon
-                points={toAreaPoints(batPts, 60)}
+                points={toAreaPoints(batPts)}
                 fill="var(--sys-chart-bat-area)"
                 opacity="0.45"
               />
               <polyline
-                points={toPolylinePoints(batPts, 60)}
+                points={toPolylinePoints(batPts)}
                 fill="none"
                 stroke="var(--sys-success)"
                 strokeWidth="2"
@@ -733,7 +727,7 @@ export const SummaryTab: React.FC = () => {
                 Temp
               </span>
               <span className="font-mono text-mono-sm text-on-surface tabular-nums">
-                {formatTemp(telemetry.batteryTempC)}
+                {telemetry.batteryTempC !== null ? formatTemp(telemetry.batteryTempC) : 'APK Req.'}
               </span>
             </div>
             <div className="bg-surface-container-lowest border border-outline-variant rounded-md p-gutter-sm flex flex-col gap-0.5">
@@ -741,15 +735,17 @@ export const SummaryTab: React.FC = () => {
                 Voltage
               </span>
               <span className="font-mono text-mono-sm text-on-surface tabular-nums">
-                {telemetry.batteryVoltage.toFixed(2)} V
+                {telemetry.batteryVoltage !== null
+                  ? `${telemetry.batteryVoltage.toFixed(2)} V`
+                  : 'APK Req.'}
               </span>
             </div>
             <div className="bg-surface-container-lowest border border-outline-variant rounded-md p-gutter-sm flex flex-col gap-0.5">
               <span className="font-body text-body-sm text-on-surface-variant">
-                Screen On
+                Session
               </span>
               <span className="font-mono text-mono-sm text-on-surface tabular-nums">
-                3h 42m
+                {telemetry.deviceInfo.sessionUptime}
               </span>
             </div>
           </div>
@@ -794,7 +790,9 @@ export const SummaryTab: React.FC = () => {
                   NETWORK
                 </span>
                 <span className="font-body text-body-sm text-on-surface-variant truncate">
-                  Wi-Fi 6E • 5 GHz
+                  {telemetry.netOnline
+                    ? `${telemetry.netTypeLabel} • ${telemetry.netEffectiveType}`
+                    : 'Offline'}
                 </span>
               </div>
               <span className="font-mono text-mono-md text-primary tabular-nums shrink-0">
@@ -804,7 +802,7 @@ export const SummaryTab: React.FC = () => {
             <div className="w-full h-2 rounded-full bg-surface-container-high overflow-hidden">
               <div
                 className="h-full rounded-full bg-secondary transition-all duration-300"
-                style={{ width: `${Math.min(100, Math.round((totalNet / 1000) * 80))}%` }}
+                style={{ width: `${Math.min(100, Math.round((totalNet / 1500) * 100))}%` }}
               />
             </div>
           </div>
@@ -834,13 +832,12 @@ export const SummaryTab: React.FC = () => {
             </div>
           </div>
 
-          {/* Multi-Line Network SVG Graph */}
           <div className="bg-surface-container-lowest border border-outline-variant rounded-md p-gutter-sm flex flex-col gap-gutter-xs">
             <svg
               viewBox="0 0 300 72"
               className="w-full h-24 overflow-visible"
               role="img"
-              aria-label="Network throughput history for total, download, and upload speeds"
+              aria-label="Live network throughput chart"
             >
               <defs>
                 <pattern id="grid-net" width="15" height="14" patternUnits="userSpaceOnUse">
@@ -871,13 +868,13 @@ export const SummaryTab: React.FC = () => {
                 strokeDasharray="2 2"
               />
               <text x="4" y="10" fill="var(--sys-chart-text)" fontSize="9" fontFamily="Spline Sans Mono">
-                {netUnit === 'Mbps' ? '8.0 Mbps' : '1 MB/s'}
+                {netUnit === 'Mbps' ? '10 Mbps' : '1.2 MB/s'}
               </text>
               <text x="4" y="33" fill="var(--sys-chart-text)" fontSize="9" fontFamily="Spline Sans Mono">
-                {netUnit === 'Mbps' ? '4.0 Mbps' : '500 KB/s'}
+                {netUnit === 'Mbps' ? '5 Mbps' : '600 KB/s'}
               </text>
               <polyline
-                points={toPolylinePoints(netSeries.total, 50)}
+                points={toPolylinePoints(netSeries.total)}
                 fill="none"
                 stroke="var(--sys-primary)"
                 strokeWidth="2"
@@ -885,7 +882,7 @@ export const SummaryTab: React.FC = () => {
                 strokeLinejoin="round"
               />
               <polyline
-                points={toPolylinePoints(netSeries.down, 50)}
+                points={toPolylinePoints(netSeries.down)}
                 fill="none"
                 stroke="var(--sys-secondary)"
                 strokeWidth="2"
@@ -893,7 +890,7 @@ export const SummaryTab: React.FC = () => {
                 strokeLinejoin="round"
               />
               <polyline
-                points={toPolylinePoints(netSeries.up, 50)}
+                points={toPolylinePoints(netSeries.up)}
                 fill="none"
                 stroke="var(--sys-warning)"
                 strokeWidth="2"
@@ -923,38 +920,37 @@ export const SummaryTab: React.FC = () => {
             </div>
           </div>
 
-          {/* Connection Details */}
           <div className="grid grid-cols-2 gap-gutter-sm">
             <div className="bg-surface-container-lowest border border-outline-variant rounded-md p-gutter-sm flex flex-col gap-0.5">
               <span className="font-body text-body-sm text-on-surface-variant">
-                Connection
+                Status
               </span>
               <span className="font-mono text-mono-sm text-on-surface">
-                Wi-Fi 6E (802.11ax)
+                {telemetry.netOnline ? `Online (${telemetry.netTypeLabel})` : 'Offline'}
+              </span>
+            </div>
+            <div className="bg-surface-container-lowest border border-outline-variant rounded-md p-gutter-sm flex flex-col gap-0.5">
+              <span className="font-body text-body-sm text-on-surface-variant">
+                Measured RTT
+              </span>
+              <span className="font-mono text-mono-sm text-on-surface tabular-nums">
+                {telemetry.netLatencyMs !== null ? `${telemetry.netLatencyMs} ms` : '—'}
+              </span>
+            </div>
+            <div className="bg-surface-container-lowest border border-outline-variant rounded-md p-gutter-sm flex flex-col gap-0.5">
+              <span className="font-body text-body-sm text-on-surface-variant">
+                Downlink Cap
+              </span>
+              <span className="font-mono text-mono-sm text-on-surface tabular-nums">
+                {telemetry.netDownlinkMbps !== null ? `${telemetry.netDownlinkMbps} Mbps` : 'Unavailable'}
               </span>
             </div>
             <div className="bg-surface-container-lowest border border-outline-variant rounded-md p-gutter-sm flex flex-col gap-0.5">
               <span className="font-body text-body-sm text-on-surface-variant">
                 Local IP
               </span>
-              <span className="font-mono text-mono-sm text-on-surface tabular-nums">
-                192.168.1.42
-              </span>
-            </div>
-            <div className="bg-surface-container-lowest border border-outline-variant rounded-md p-gutter-sm flex flex-col gap-0.5">
-              <span className="font-body text-body-sm text-on-surface-variant">
-                Link Speed
-              </span>
-              <span className="font-mono text-mono-sm text-on-surface tabular-nums">
-                1,200 Mbps
-              </span>
-            </div>
-            <div className="bg-surface-container-lowest border border-outline-variant rounded-md p-gutter-sm flex flex-col gap-0.5">
-              <span className="font-body text-body-sm text-on-surface-variant">
-                DNS
-              </span>
-              <span className="font-mono text-mono-sm text-on-surface tabular-nums">
-                1.1.1.1
+              <span className="font-mono text-mono-sm text-on-surface-variant tabular-nums">
+                {telemetry.localIp ?? 'APK Req.'}
               </span>
             </div>
           </div>

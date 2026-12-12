@@ -1,2 +1,4 @@
+design/* linguist-documentation
 design/** linguist-documentation
 design/** linguist-detectable=false
+*.html linguist-detectable=false

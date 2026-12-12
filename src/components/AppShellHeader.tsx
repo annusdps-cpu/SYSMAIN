@@ -85,19 +85,19 @@ export const AppShellHeader: React.FC = () => {
             {/* Live Self-Telemetry Strip */}
             <div className="flex flex-wrap items-center gap-x-gutter-sm gap-y-0.5 text-on-surface-variant">
               <span className="font-mono text-mono-sm tabular-nums">
-                SELF PID: 14820
+                {telemetry.source === 'native-bridge' ? 'APK LIVE' : 'WEB LIVE'}
               </span>
               <span aria-hidden="true" className="text-outline">
                 •
               </span>
               <span className="font-mono text-mono-sm tabular-nums">
-                CPU {telemetry.selfCpu.toFixed(1)}%
+                CPU {telemetry.selfCpu.toFixed(0)}%
               </span>
               <span aria-hidden="true" className="text-outline">
                 •
               </span>
               <span className="font-mono text-mono-sm tabular-nums">
-                RAM {telemetry.selfRamMb} MB
+                HEAP {telemetry.selfRamMb !== null ? `${telemetry.selfRamMb} MB` : 'N/A'}
               </span>
               <span aria-hidden="true" className="text-outline">
                 •
