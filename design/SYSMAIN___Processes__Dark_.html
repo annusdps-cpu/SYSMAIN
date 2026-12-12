@@ -1,0 +1,612 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SYSMAIN — Processes (Dark)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="b586c32ba2ae1283===../../design-systems/dark/tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#B3C5FF',
+        'on-primary': '#002A76',
+        'primary-container': '#0040A8',
+        'on-primary-container': '#9DB5FF',
+        'primary-tint': '#1E2D56',
+        'secondary': '#84D5CC',
+        'on-secondary': '#003733',
+        'secondary-container': '#006861',
+        'on-secondary-container': '#92E3DA',
+        'tertiary': '#FFB77E',
+        'on-tertiary': '#4D2600',
+        'tertiary-container': '#703A00',
+        'on-tertiary-container': '#F3A666',
+        'warning': '#FFB77E',
+        'on-warning': '#4D2600',
+        'warning-container': '#6E3900',
+        'on-warning-container': '#FFDCC3',
+        'error': '#FFB4AB',
+        'on-error': '#690004',
+        'error-container': '#930009',
+        'on-error-container': '#FFDAD5',
+        'success': '#7FDA90',
+        'on-success': '#003916',
+        'success-container': '#005323',
+        'on-success-container': '#9BF7AA',
+        'background': '#0D0F14',
+        'on-background': '#E2E2EB',
+        'surface': '#0D0F14',
+        'surface-dim': '#0D0F14',
+        'surface-bright': '#3C4356',
+        'surface-container-lowest': '#181B24',
+        'surface-container-low': '#212531',
+        'surface-container': '#2A2F3E',
+        'surface-container-high': '#323849',
+        'surface-container-highest': '#3C4356',
+        'on-surface': '#E2E2EB',
+        'surface-variant': '#4F566B',
+        'on-surface-variant': '#C8CBD8',
+        'outline': '#8E95AA',
+        'outline-variant': '#4F566B',
+        'inverse-surface': '#E2E2EB',
+        'inverse-on-surface': '#2F3037',
+        'inverse-primary': '#2B58BF',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Red Hat Text"', 'sans-serif'],
+        'headline': ['"Red Hat Text"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '46px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'mono-sm': ['11px', { lineHeight: '15px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;family=Red+Hat+Text:wght@600;700&amp;family=Spline+Sans+Mono:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+    details summary::-webkit-details-marker { display: none; }
+    details[open] .accordion-chevron { transform: rotate(180deg); }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-screen w-full max-w-[390px] mx-auto bg-surface flex flex-col">
+
+    <!-- Sticky App Shell Header & 6-Tab Strip -->
+    <header class="sticky top-0 z-30 bg-surface border-b border-outline-variant">
+      <!-- Top Bar -->
+      <div class="px-gutter-lg pt-gutter-md pb-gutter-sm flex items-start justify-between gap-gutter-sm">
+        <div class="flex items-start gap-gutter-sm min-w-0">
+          <div class="flex flex-col gap-gutter-xs min-w-0">
+            <div class="flex items-center gap-gutter-sm">
+              <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface tracking-tight">SYSMAIN</h1>
+              <button type="button" id="op-mode-badge" data-mode="native" onclick="const s=this.dataset.mode===&#39;shizuku&#39;;this.dataset.mode=s?&#39;native&#39;:&#39;shizuku&#39;;this.className=s?&#39;inline-flex items-center gap-1 px-gutter-sm py-0.5 rounded-full bg-primary-tint text-primary transition-colors duration-state-change&#39;:&#39;inline-flex items-center gap-1 px-gutter-sm py-0.5 rounded-full bg-success-container text-on-success-container transition-colors duration-state-change&#39;;this.querySelector(&#39;[data-mode-dot]&#39;).className=s?&#39;w-1.5 h-1.5 rounded-full bg-primary&#39;:&#39;w-1.5 h-1.5 rounded-full bg-success&#39;;this.querySelector(&#39;[data-mode-label]&#39;).textContent=s?&#39;NATIVE&#39;:&#39;SHIZUKU&#39;;" title="Running mode: Native (tap to switch)" aria-label="App operation mode: Native" class="inline-flex items-center gap-1 px-gutter-sm py-0.5 rounded-full bg-primary-tint text-primary transition-colors duration-state-change">
+                <span data-mode-dot class="w-1.5 h-1.5 rounded-full bg-primary"></span>
+                <span data-mode-label data-design-text-token="label-sm" class="font-mono text-label-sm">NATIVE</span>
+              </button>
+            </div>
+            <!-- Live Self-Telemetry Strip -->
+            <div class="flex flex-wrap items-center gap-x-gutter-sm gap-y-0.5 text-on-surface-variant">
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm tabular-nums">SELF PID: 14820</span>
+              <span aria-hidden="true" class="text-outline">•</span>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm tabular-nums">CPU 3.2%</span>
+              <span aria-hidden="true" class="text-outline">•</span>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm tabular-nums">RAM 84 MB</span>
+              <span aria-hidden="true" class="text-outline">•</span>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm tabular-nums text-primary">426 KB/s</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-center shrink-0">
+          <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" onclick="window.location.href=&#39;../../html/FloatingWindowDark.html&#39;" aria-label="Open Floating Window" title="Open Floating Window" class="inline-flex items-center justify-center w-10 h-10 rounded-full text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors duration-state-change ease-state-change shrink-0">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">picture_in_picture_alt</span>
+          </button>
+          <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" onclick="window.location.href=&#39;../settings-dark/SettingsDark.html&#39;" aria-label="Open Settings" class="inline-flex items-center justify-center w-10 h-10 -mr-gutter-xs rounded-full text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors duration-state-change ease-state-change shrink-0">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">settings</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 6-Tab Material 3 Scrollable Strip -->
+      <nav aria-label="Primary sections" data-component-id="tabs-horizontal" data-component-type="tabs" data-component-variant="horizontal">
+        <div role="tablist" aria-label="SYSMAIN modules" class="flex items-center overflow-x-auto no-scrollbar px-gutter-sm">
+          <button role="tab" id="tab-summary" aria-selected="false" tabindex="-1" class="shrink-0 px-gutter-md py-gutter-md text-on-surface-variant hover:text-on-surface border-b-2 border-transparent transition-colors duration-state-change">
+            <span data-design-text-token="label-lg" class="font-body text-label-lg">Summary</span>
+          </button>
+          <button role="tab" id="tab-processes" aria-selected="true" tabindex="0" class="shrink-0 px-gutter-md py-gutter-md text-primary border-b-2 border-primary transition-colors duration-state-change">
+            <span data-design-text-token="label-lg" class="font-body text-label-lg">Processes</span>
+          </button>
+          <button role="tab" id="tab-storage" aria-selected="false" tabindex="-1" class="shrink-0 px-gutter-md py-gutter-md text-on-surface-variant hover:text-on-surface border-b-2 border-transparent transition-colors duration-state-change">
+            <span data-design-text-token="label-lg" class="font-body text-label-lg">Storage</span>
+          </button>
+          <button role="tab" id="tab-battery" aria-selected="false" tabindex="-1" class="shrink-0 px-gutter-md py-gutter-md text-on-surface-variant hover:text-on-surface border-b-2 border-transparent transition-colors duration-state-change">
+            <span data-design-text-token="label-lg" class="font-body text-label-lg">Battery</span>
+          </button>
+          <button role="tab" id="tab-network" aria-selected="false" tabindex="-1" class="shrink-0 px-gutter-md py-gutter-md text-on-surface-variant hover:text-on-surface border-b-2 border-transparent transition-colors duration-state-change">
+            <span data-design-text-token="label-lg" class="font-body text-label-lg">Network</span>
+          </button>
+          <button role="tab" id="tab-device-info" aria-selected="false" tabindex="-1" class="shrink-0 px-gutter-md py-gutter-md text-on-surface-variant hover:text-on-surface border-b-2 border-transparent transition-colors duration-state-change">
+            <span data-design-text-token="label-lg" class="font-body text-label-lg">Device Info</span>
+          </button>
+        </div>
+      </nav>
+    </header>
+
+    <!-- Main Processes & Task Manager Content -->
+    <main class="flex-1 p-page-margin flex flex-col gap-gutter-md pb-gutter-xl">
+
+      <!-- Overview Strip -->
+      <section aria-label="Process totals" class="grid grid-cols-3 gap-gutter-xs">
+        <div class="bg-surface-container-lowest border border-outline-variant rounded-md p-gutter-sm flex flex-col gap-0.5">
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Running</span>
+          <span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface tabular-nums">142</span>
+        </div>
+        <div class="bg-surface-container-lowest border border-outline-variant rounded-md p-gutter-sm flex flex-col gap-0.5">
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Total CPU</span>
+          <span data-design-text-token="mono-md" class="font-mono text-mono-md text-primary tabular-nums">42.0%</span>
+        </div>
+        <div class="bg-surface-container-lowest border border-outline-variant rounded-md p-gutter-sm flex flex-col gap-0.5">
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">RAM Used</span>
+          <span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface tabular-nums">8.2 GB</span>
+        </div>
+      </section>
+
+      <!-- Search + Sort Controls -->
+      <section aria-label="Search and filter processes" class="flex flex-col gap-gutter-sm">
+        <div class="flex items-center gap-gutter-sm">
+          <div class="relative flex-1">
+            <span class="material-symbols-outlined text-on-surface-variant text-[20px] absolute left-gutter-md top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true">search</span>
+            <input id="proc-search" type="search" placeholder="Search app, package, or PID..." aria-label="Search processes" class="w-full pl-10 pr-gutter-md py-gutter-sm bg-surface-container-lowest border border-outline-variant rounded-full font-body text-body-md text-on-surface placeholder:text-on-surface-variant focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary">
+          </div>
+          <button id="sort-toggle" type="button" aria-label="Cycle sort order" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-full bg-surface-container-lowest border border-outline-variant text-on-surface hover:bg-surface-container transition-colors duration-state-change shrink-0">
+            <span class="material-symbols-outlined text-[18px] text-primary" aria-hidden="true">sort</span>
+            <span id="sort-label" data-design-text-token="label-sm" class="font-mono text-label-sm">CPU ↓</span>
+          </button>
+        </div>
+
+        <!-- Category Filter Chips -->
+        <div class="flex items-center gap-gutter-xs overflow-x-auto no-scrollbar" role="group" aria-label="Process category filters">
+          <button type="button" data-filter="all" aria-pressed="true" class="shrink-0 px-gutter-md py-gutter-xs rounded-full bg-primary text-on-primary transition-colors duration-state-change">
+            <span data-design-text-token="label-sm" class="font-body text-label-sm">All (7)</span>
+          </button>
+          <button type="button" data-filter="user" aria-pressed="false" class="shrink-0 px-gutter-md py-gutter-xs rounded-full bg-surface-container-lowest border border-outline-variant text-on-surface-variant hover:bg-surface-container transition-colors duration-state-change">
+            <span data-design-text-token="label-sm" class="font-body text-label-sm">User Apps</span>
+          </button>
+          <button type="button" data-filter="system" aria-pressed="false" class="shrink-0 px-gutter-md py-gutter-xs rounded-full bg-surface-container-lowest border border-outline-variant text-on-surface-variant hover:bg-surface-container transition-colors duration-state-change">
+            <span data-design-text-token="label-sm" class="font-body text-label-sm">System</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Process List -->
+      <section id="process-list" aria-label="Running processes" class="flex flex-col gap-gutter-sm">
+
+        <!-- 1. Chrome -->
+        <details data-proc-item data-category="user" data-cpu="14.6" data-ram="642" data-pid="19402" data-name="Chrome com.android.chrome" open class="bg-surface-container-lowest border border-outline-variant rounded-lg overflow-hidden">
+          <summary class="list-none cursor-pointer p-gutter-md flex items-center gap-gutter-sm select-none hover:bg-surface-container-low transition-colors duration-state-change">
+            <input type="checkbox" data-proc-check onclick="event.stopPropagation()" aria-label="Select Chrome" class="w-4 h-4 rounded-sm border-outline text-primary focus:ring-primary shrink-0">
+            <div class="w-9 h-9 rounded-md bg-primary-tint text-primary flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">public</span>
+            </div>
+            <div class="flex-1 min-w-0 flex flex-col gap-0.5">
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <span data-design-text-token="title-md" class="font-body text-title-md text-on-surface truncate">Chrome</span>
+                <span data-design-text-token="mono-md" class="font-mono text-mono-md text-primary tabular-nums shrink-0">14.6%</span>
+              </div>
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant truncate">com.android.chrome</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant tabular-nums shrink-0">642 MB</span>
+              </div>
+            </div>
+            <span class="material-symbols-outlined accordion-chevron text-on-surface-variant text-[20px] transition-transform duration-surface-enter shrink-0" aria-hidden="true">expand_more</span>
+          </summary>
+
+          <div class="px-gutter-md pb-gutter-md pt-gutter-sm border-t border-outline-variant bg-surface-container-low flex flex-col gap-gutter-sm">
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <span class="px-gutter-sm py-0.5 rounded-full bg-success-container text-on-success-container">
+                <span data-design-text-token="label-sm" class="font-body text-label-sm">Foreground</span>
+              </span>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant tabular-nums">Uptime: 2h 14m</span>
+            </div>
+            <div class="flex items-center justify-end gap-gutter-sm">
+              <button type="button" class="inline-flex items-center gap-gutter-xs px-gutter-md py-1.5 rounded-full bg-surface-container-lowest border border-outline-variant text-on-surface hover:bg-surface-container transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">info</span>
+                <span data-design-text-token="label-sm" class="font-body text-label-sm">App Info</span>
+              </button>
+              <button type="button" data-kill-btn class="inline-flex items-center gap-gutter-xs px-gutter-md py-1.5 rounded-full bg-error-container text-on-error-container hover:bg-error hover:text-on-error transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">stop_circle</span>
+                <span data-design-text-token="label-sm" class="font-body text-label-sm">Force Stop</span>
+              </button>
+            </div>
+          </div>
+        </details>
+
+        <!-- 2. System UI -->
+        <details data-proc-item data-category="system" data-cpu="7.8" data-ram="318" data-pid="2140" data-name="System UI com.android.systemui" class="bg-surface-container-lowest border border-outline-variant rounded-lg overflow-hidden">
+          <summary class="list-none cursor-pointer p-gutter-md flex items-center gap-gutter-sm select-none hover:bg-surface-container-low transition-colors duration-state-change">
+            <input type="checkbox" data-proc-check onclick="event.stopPropagation()" aria-label="Select System UI" class="w-4 h-4 rounded-sm border-outline text-primary focus:ring-primary shrink-0">
+            <div class="w-9 h-9 rounded-md bg-secondary-container text-on-secondary-container flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">android</span>
+            </div>
+            <div class="flex-1 min-w-0 flex flex-col gap-0.5">
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <span data-design-text-token="title-md" class="font-body text-title-md text-on-surface truncate">System UI</span>
+                <span data-design-text-token="mono-md" class="font-mono text-mono-md text-primary tabular-nums shrink-0">7.8%</span>
+              </div>
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant truncate">com.android.systemui</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant tabular-nums shrink-0">318 MB</span>
+              </div>
+            </div>
+            <span class="material-symbols-outlined accordion-chevron text-on-surface-variant text-[20px] transition-transform duration-surface-enter shrink-0" aria-hidden="true">expand_more</span>
+          </summary>
+          <div class="px-gutter-md pb-gutter-md pt-gutter-sm border-t border-outline-variant bg-surface-container-low flex items-center justify-between gap-gutter-sm">
+            <span class="px-gutter-sm py-0.5 rounded-full bg-surface-container-high text-on-surface">
+              <span data-design-text-token="label-sm" class="font-body text-label-sm">Protected</span>
+            </span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant tabular-nums">Uptime: 4d 11h</span>
+          </div>
+        </details>
+
+        <!-- 3. Spotify -->
+        <details data-proc-item data-category="user" data-cpu="5.4" data-ram="284" data-pid="21088" data-name="Spotify com.spotify.music" class="bg-surface-container-lowest border border-outline-variant rounded-lg overflow-hidden">
+          <summary class="list-none cursor-pointer p-gutter-md flex items-center gap-gutter-sm select-none hover:bg-surface-container-low transition-colors duration-state-change">
+            <input type="checkbox" data-proc-check onclick="event.stopPropagation()" aria-label="Select Spotify" class="w-4 h-4 rounded-sm border-outline text-primary focus:ring-primary shrink-0">
+            <div class="w-9 h-9 rounded-md bg-success-container text-on-success-container flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">music_note</span>
+            </div>
+            <div class="flex-1 min-w-0 flex flex-col gap-0.5">
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <span data-design-text-token="title-md" class="font-body text-title-md text-on-surface truncate">Spotify</span>
+                <span data-design-text-token="mono-md" class="font-mono text-mono-md text-primary tabular-nums shrink-0">5.4%</span>
+              </div>
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant truncate">com.spotify.music</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant tabular-nums shrink-0">284 MB</span>
+              </div>
+            </div>
+            <span class="material-symbols-outlined accordion-chevron text-on-surface-variant text-[20px] transition-transform duration-surface-enter shrink-0" aria-hidden="true">expand_more</span>
+          </summary>
+          <div class="px-gutter-md pb-gutter-md pt-gutter-sm border-t border-outline-variant bg-surface-container-low flex flex-col gap-gutter-sm">
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <span class="px-gutter-sm py-0.5 rounded-full bg-primary-tint text-primary">
+                <span data-design-text-token="label-sm" class="font-body text-label-sm">Audio Service</span>
+              </span>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant tabular-nums">Uptime: 1h 08m</span>
+            </div>
+            <div class="flex items-center justify-end gap-gutter-sm">
+              <button type="button" class="inline-flex items-center gap-gutter-xs px-gutter-md py-1.5 rounded-full bg-surface-container-lowest border border-outline-variant text-on-surface hover:bg-surface-container transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">info</span>
+                <span data-design-text-token="label-sm" class="font-body text-label-sm">App Info</span>
+              </button>
+              <button type="button" data-kill-btn class="inline-flex items-center gap-gutter-xs px-gutter-md py-1.5 rounded-full bg-error-container text-on-error-container hover:bg-error hover:text-on-error transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">stop_circle</span>
+                <span data-design-text-token="label-sm" class="font-body text-label-sm">Force Stop</span>
+              </button>
+            </div>
+          </div>
+        </details>
+
+        <!-- 4. surfaceflinger -->
+        <details data-proc-item data-category="system" data-cpu="4.1" data-ram="196" data-pid="912" data-name="surfaceflinger /system/bin/surfaceflinger" class="bg-surface-container-lowest border border-outline-variant rounded-lg overflow-hidden">
+          <summary class="list-none cursor-pointer p-gutter-md flex items-center gap-gutter-sm select-none hover:bg-surface-container-low transition-colors duration-state-change">
+            <input type="checkbox" data-proc-check onclick="event.stopPropagation()" aria-label="Select surfaceflinger" class="w-4 h-4 rounded-sm border-outline text-primary focus:ring-primary shrink-0">
+            <div class="w-9 h-9 rounded-md bg-surface-container text-on-surface-variant flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">layers</span>
+            </div>
+            <div class="flex-1 min-w-0 flex flex-col gap-0.5">
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <span data-design-text-token="title-md" class="font-body text-title-md text-on-surface truncate">surfaceflinger</span>
+                <span data-design-text-token="mono-md" class="font-mono text-mono-md text-primary tabular-nums shrink-0">4.1%</span>
+              </div>
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant truncate">/system/bin/surfaceflinger</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant tabular-nums shrink-0">196 MB</span>
+              </div>
+            </div>
+            <span class="material-symbols-outlined accordion-chevron text-on-surface-variant text-[20px] transition-transform duration-surface-enter shrink-0" aria-hidden="true">expand_more</span>
+          </summary>
+          <div class="px-gutter-md pb-gutter-md pt-gutter-sm border-t border-outline-variant bg-surface-container-low flex items-center justify-between gap-gutter-sm">
+            <span class="px-gutter-sm py-0.5 rounded-full bg-surface-container-high text-on-surface">
+              <span data-design-text-token="label-sm" class="font-body text-label-sm">Protected</span>
+            </span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant tabular-nums">Uptime: 4d 11h</span>
+          </div>
+        </details>
+
+        <!-- 5. SYSMAIN (Self) -->
+        <details data-proc-item data-category="user" data-cpu="3.2" data-ram="84" data-pid="14820" data-name="SYSMAIN com.sysmain.monitor" class="bg-surface-container-lowest border border-outline-variant rounded-lg overflow-hidden">
+          <summary class="list-none cursor-pointer p-gutter-md flex items-center gap-gutter-sm select-none hover:bg-surface-container-low transition-colors duration-state-change">
+            <input type="checkbox" data-proc-check onclick="event.stopPropagation()" aria-label="Select SYSMAIN" class="w-4 h-4 rounded-sm border-outline text-primary focus:ring-primary shrink-0">
+            <div class="w-9 h-9 rounded-md bg-primary text-on-primary flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">monitoring</span>
+            </div>
+            <div class="flex-1 min-w-0 flex flex-col gap-0.5">
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <span data-design-text-token="title-md" class="font-body text-title-md text-on-surface truncate">SYSMAIN (Self)</span>
+                <span data-design-text-token="mono-md" class="font-mono text-mono-md text-primary tabular-nums shrink-0">3.2%</span>
+              </div>
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant truncate">com.sysmain.monitor</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant tabular-nums shrink-0">84 MB</span>
+              </div>
+            </div>
+            <span class="material-symbols-outlined accordion-chevron text-on-surface-variant text-[20px] transition-transform duration-surface-enter shrink-0" aria-hidden="true">expand_more</span>
+          </summary>
+          <div class="px-gutter-md pb-gutter-md pt-gutter-sm border-t border-outline-variant bg-surface-container-low flex items-center justify-between gap-gutter-sm">
+            <span class="px-gutter-sm py-0.5 rounded-full bg-primary-tint text-primary">
+              <span data-design-text-token="label-sm" class="font-body text-label-sm">This App</span>
+            </span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant tabular-nums">Uptime: 18m</span>
+          </div>
+        </details>
+
+        <!-- 6. Google Play Services -->
+        <details data-proc-item data-category="system" data-cpu="2.4" data-ram="412" data-pid="3890" data-name="Google Play Services com.google.android.gms" class="bg-surface-container-lowest border border-outline-variant rounded-lg overflow-hidden">
+          <summary class="list-none cursor-pointer p-gutter-md flex items-center gap-gutter-sm select-none hover:bg-surface-container-low transition-colors duration-state-change">
+            <input type="checkbox" data-proc-check onclick="event.stopPropagation()" aria-label="Select Google Play Services" class="w-4 h-4 rounded-sm border-outline text-primary focus:ring-primary shrink-0">
+            <div class="w-9 h-9 rounded-md bg-surface-container text-on-surface-variant flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">settings_applications</span>
+            </div>
+            <div class="flex-1 min-w-0 flex flex-col gap-0.5">
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <span data-design-text-token="title-md" class="font-body text-title-md text-on-surface truncate">Google Play Services</span>
+                <span data-design-text-token="mono-md" class="font-mono text-mono-md text-primary tabular-nums shrink-0">2.4%</span>
+              </div>
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant truncate">com.google.android.gms</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant tabular-nums shrink-0">412 MB</span>
+              </div>
+            </div>
+            <span class="material-symbols-outlined accordion-chevron text-on-surface-variant text-[20px] transition-transform duration-surface-enter shrink-0" aria-hidden="true">expand_more</span>
+          </summary>
+          <div class="px-gutter-md pb-gutter-md pt-gutter-sm border-t border-outline-variant bg-surface-container-low flex items-center justify-between gap-gutter-sm">
+            <span class="px-gutter-sm py-0.5 rounded-full bg-surface-container-high text-on-surface">
+              <span data-design-text-token="label-sm" class="font-body text-label-sm">System Service</span>
+            </span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant tabular-nums">Uptime: 4d 11h</span>
+          </div>
+        </details>
+
+        <!-- 7. Camera -->
+        <details data-proc-item data-category="user" data-cpu="0.9" data-ram="210" data-pid="22410" data-name="Camera com.google.android.GoogleCamera" class="bg-surface-container-lowest border border-outline-variant rounded-lg overflow-hidden">
+          <summary class="list-none cursor-pointer p-gutter-md flex items-center gap-gutter-sm select-none hover:bg-surface-container-low transition-colors duration-state-change">
+            <input type="checkbox" data-proc-check onclick="event.stopPropagation()" aria-label="Select Camera" class="w-4 h-4 rounded-sm border-outline text-primary focus:ring-primary shrink-0">
+            <div class="w-9 h-9 rounded-md bg-warning-container text-on-warning-container flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">photo_camera</span>
+            </div>
+            <div class="flex-1 min-w-0 flex flex-col gap-0.5">
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <span data-design-text-token="title-md" class="font-body text-title-md text-on-surface truncate">Camera</span>
+                <span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface-variant tabular-nums shrink-0">0.9%</span>
+              </div>
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant truncate">com.google.android.GoogleCamera</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant tabular-nums shrink-0">210 MB</span>
+              </div>
+            </div>
+            <span class="material-symbols-outlined accordion-chevron text-on-surface-variant text-[20px] transition-transform duration-surface-enter shrink-0" aria-hidden="true">expand_more</span>
+          </summary>
+          <div class="px-gutter-md pb-gutter-md pt-gutter-sm border-t border-outline-variant bg-surface-container-low flex flex-col gap-gutter-sm">
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <span class="px-gutter-sm py-0.5 rounded-full bg-surface-container text-on-surface-variant">
+                <span data-design-text-token="label-sm" class="font-body text-label-sm">Cached</span>
+              </span>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant tabular-nums">Uptime: 32m</span>
+            </div>
+            <div class="flex items-center justify-end gap-gutter-sm">
+              <button type="button" class="inline-flex items-center gap-gutter-xs px-gutter-md py-1.5 rounded-full bg-surface-container-lowest border border-outline-variant text-on-surface hover:bg-surface-container transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">info</span>
+                <span data-design-text-token="label-sm" class="font-body text-label-sm">App Info</span>
+              </button>
+              <button type="button" data-kill-btn class="inline-flex items-center gap-gutter-xs px-gutter-md py-1.5 rounded-full bg-error-container text-on-error-container hover:bg-error hover:text-on-error transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">stop_circle</span>
+                <span data-design-text-token="label-sm" class="font-body text-label-sm">Force Stop</span>
+              </button>
+            </div>
+          </div>
+        </details>
+
+      </section>
+
+      <!-- Floating Boost Action Button (visible only when processes are selected) -->
+      <div id="boost-fab-container" hidden class="sticky bottom-gutter-lg self-end z-20 pt-gutter-sm">
+        <button id="boost-fab" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-md rounded-full bg-primary text-on-primary shadow-md hover:bg-primary-container transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">rocket_launch</span>
+          <span id="boost-label" data-design-text-token="label-lg" class="font-body text-label-lg">Boost</span>
+        </button>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const searchInput = document.getElementById('proc-search');
+    const filterButtons = document.querySelectorAll('[data-filter]');
+    const processList = document.getElementById('process-list');
+    const sortToggle = document.getElementById('sort-toggle');
+    const sortLabel = document.getElementById('sort-label');
+    let activeFilter = 'all';
+    const sortModes = [
+      { key: 'cpu', label: 'CPU ↓' },
+      { key: 'ram', label: 'RAM ↓' },
+      { key: 'pid', label: 'PID ↑' }
+    ];
+    let sortIndex = 0;
+
+    function applyFilterAndSearch() {
+      const q = searchInput.value.trim().toLowerCase();
+      document.querySelectorAll('[data-proc-item]').forEach(item => {
+        const cat = item.getAttribute('data-category');
+        const cpu = parseFloat(item.getAttribute('data-cpu'));
+        const name = item.getAttribute('data-name').toLowerCase();
+        const pid = item.getAttribute('data-pid');
+
+        const matchesFilter =
+          activeFilter === 'all' ||
+          (activeFilter === 'high' ? cpu >= 5.0 : cat === activeFilter);
+        const matchesQuery = !q || name.includes(q) || pid.includes(q);
+        item.hidden = !(matchesFilter && matchesQuery);
+      });
+    }
+
+    filterButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeFilter = btn.getAttribute('data-filter');
+        filterButtons.forEach(b => {
+          const selected = b === btn;
+          b.setAttribute('aria-pressed', String(selected));
+          b.className = selected
+            ? 'shrink-0 px-gutter-md py-gutter-xs rounded-full bg-primary text-on-primary transition-colors duration-state-change'
+            : 'shrink-0 px-gutter-md py-gutter-xs rounded-full bg-surface-container-lowest border border-outline-variant text-on-surface-variant hover:bg-surface-container transition-colors duration-state-change';
+        });
+        applyFilterAndSearch();
+      });
+    });
+
+    searchInput.addEventListener('input', applyFilterAndSearch);
+
+    sortToggle.addEventListener('click', () => {
+      sortIndex = (sortIndex + 1) % sortModes.length;
+      const mode = sortModes[sortIndex];
+      sortLabel.textContent = mode.label;
+      const items = Array.from(processList.querySelectorAll('[data-proc-item]'));
+      items.sort((a, b) => {
+        if (mode.key === 'pid') {
+          return parseInt(a.getAttribute('data-pid'), 10) - parseInt(b.getAttribute('data-pid'), 10);
+        }
+        return parseFloat(b.getAttribute(`data-${mode.key}`)) - parseFloat(a.getAttribute(`data-${mode.key}`));
+      });
+      items.forEach(item => processList.appendChild(item));
+    });
+
+    document.querySelectorAll('[data-kill-btn]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const card = btn.closest('[data-proc-item]');
+        if (card) card.hidden = true;
+      });
+    });
+
+    const boostFabContainer = document.getElementById('boost-fab-container');
+    const boostFab = document.getElementById('boost-fab');
+    const boostLabel = document.getElementById('boost-label');
+    function updateBoostCount() {
+      const checked = document.querySelectorAll('[data-proc-check]:checked').length;
+      if (checked > 0) {
+        boostFabContainer.hidden = false;
+        boostLabel.textContent = `Boost (${checked})`;
+      } else {
+        boostFabContainer.hidden = true;
+        boostLabel.textContent = 'Boost';
+      }
+    }
+    document.querySelectorAll('[data-proc-check]').forEach(cb => {
+      cb.addEventListener('change', updateBoostCount);
+    });
+    boostFab.addEventListener('click', () => {
+      const checkedBoxes = document.querySelectorAll('[data-proc-check]:checked');
+      checkedBoxes.forEach(cb => {
+        const card = cb.closest('[data-proc-item]');
+        if (card && card.getAttribute('data-category') === 'user') {
+          card.hidden = true;
+        }
+        cb.checked = false;
+      });
+      boostLabel.textContent = 'Boosted';
+      setTimeout(updateBoostCount, 1500);
+    });
+  </script>
+
+
+  <script>
+    // Live Self-PID telemetry strip
+    (function() {
+      const spans = Array.from(document.querySelectorAll("header span"));
+      const cpuSpan = spans.find(s => /^CPU\s+[\d.]+%$/.test(s.textContent.trim()));
+      const ramSpan = spans.find(s => /^RAM\s+[\d.]+\s*MB$/.test(s.textContent.trim()));
+      const netSpan = spans.find(s => /^[\d.]+\s*KB\/s$/.test(s.textContent.trim()));
+      if (!cpuSpan && !ramSpan && !netSpan) return;
+      setInterval(() => {
+        if (cpuSpan) cpuSpan.textContent = "CPU " + (3.2 + (Math.random() - 0.5) * 0.8).toFixed(1) + "%";
+        if (ramSpan) ramSpan.textContent = "RAM " + Math.round(84 + (Math.random() - 0.5) * 4) + " MB";
+        if (netSpan) netSpan.textContent = Math.max(120, Math.round(426 + (Math.random() - 0.5) * 70)) + " KB/s";
+      }, 1000);
+    })();
+  </script>
+  <script>
+    // Live Total CPU & RAM Used readout
+    (function() {
+      const spans = Array.from(document.querySelectorAll("main span"));
+      const cpuTot = spans.find(s => s.textContent.trim() === "42.0%");
+      const ramTot = spans.find(s => s.textContent.trim() === "8.2 GB");
+      setInterval(() => {
+        if (cpuTot) cpuTot.textContent = (42.0 + (Math.random() - 0.5) * 4).toFixed(1) + "%";
+        if (ramTot) ramTot.textContent = (8.2 + (Math.random() - 0.5) * 0.2).toFixed(1) + " GB";
+      }, 1000);
+    })();
+  </script>
+</body></html>

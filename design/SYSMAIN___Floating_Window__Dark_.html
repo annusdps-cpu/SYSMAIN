@@ -1,0 +1,336 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SYSMAIN — Floating Window (Dark)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="b586c32ba2ae1283===../design-systems/dark/tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#B3C5FF',
+        'on-primary': '#002A76',
+        'primary-container': '#0040A8',
+        'on-primary-container': '#9DB5FF',
+        'primary-tint': '#1E2D56',
+        'secondary': '#84D5CC',
+        'on-secondary': '#003733',
+        'secondary-container': '#006861',
+        'on-secondary-container': '#92E3DA',
+        'tertiary': '#FFB77E',
+        'on-tertiary': '#4D2600',
+        'tertiary-container': '#703A00',
+        'on-tertiary-container': '#F3A666',
+        'warning': '#FFB77E',
+        'on-warning': '#4D2600',
+        'warning-container': '#6E3900',
+        'on-warning-container': '#FFDCC3',
+        'error': '#FFB4AB',
+        'on-error': '#690004',
+        'error-container': '#930009',
+        'on-error-container': '#FFDAD5',
+        'success': '#7FDA90',
+        'on-success': '#003916',
+        'success-container': '#005323',
+        'on-success-container': '#9BF7AA',
+        'background': '#0D0F14',
+        'on-background': '#E2E2EB',
+        'surface': '#0D0F14',
+        'surface-dim': '#0D0F14',
+        'surface-bright': '#3C4356',
+        'surface-container-lowest': '#181B24',
+        'surface-container-low': '#212531',
+        'surface-container': '#2A2F3E',
+        'surface-container-high': '#323849',
+        'surface-container-highest': '#3C4356',
+        'on-surface': '#E2E2EB',
+        'surface-variant': '#4F566B',
+        'on-surface-variant': '#C8CBD8',
+        'outline': '#8E95AA',
+        'outline-variant': '#4F566B',
+        'inverse-surface': '#E2E2EB',
+        'inverse-on-surface': '#2F3037',
+        'inverse-primary': '#2B58BF',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Red Hat Text"', 'sans-serif'],
+        'headline': ['"Red Hat Text"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '46px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'mono-sm': ['11px', { lineHeight: '15px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;family=Red+Hat+Text:wght@600;700&amp;family=Spline+Sans+Mono:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+    #floating-window {
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.95), 0 0 1px rgba(0, 0, 0, 0.9);
+    }
+  </style>
+</head>
+<body class="bg-transparent font-body antialiased m-0 p-0 w-full">
+
+  <!-- Standalone Adaptive Live Floating Telemetry Window -->
+  <aside id="floating-window" aria-label="SYSMAIN Floating Telemetry Window" class="w-full bg-surface-container-lowest border border-outline-variant rounded-lg shadow-lg overflow-hidden">
+    <!-- Expanded Compact Window -->
+    <div id="expanded-view" class="flex flex-col">
+
+      <!-- Overlay Drag & Title Bar -->
+      <header class="bg-surface-container-low border-b border-outline-variant px-gutter-sm py-1.5 flex items-center justify-between gap-gutter-xs">
+        <div class="flex items-center gap-gutter-xs min-w-0">
+          <span class="material-symbols-outlined text-[14px] text-outline shrink-0 cursor-grab" aria-hidden="true">drag_indicator</span>
+          <span class="w-1.5 h-1.5 rounded-full bg-success shrink-0" aria-hidden="true"></span>
+          <span data-design-text-token="label-sm" class="font-headline text-label-sm text-on-surface tracking-tight truncate">SYSMAIN</span>
+        </div>
+
+        <div class="flex items-center gap-0.5 shrink-0">
+          <button id="btn-collapse" type="button" aria-label="Shrink to minimal bar" title="Minimal Bar" class="w-6 h-6 rounded-full inline-flex items-center justify-center text-on-surface-variant hover:bg-surface-container transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[14px]" aria-hidden="true">compress</span>
+          </button>
+          <button type="button" onclick="window.location.href=&#39;../screens/summary/Summary.html&#39;" aria-label="Open full SYSMAIN app" title="Open Full App" class="w-6 h-6 rounded-full inline-flex items-center justify-center text-on-surface-variant hover:bg-surface-container transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[14px]" aria-hidden="true">open_in_new</span>
+          </button>
+          <button id="btn-close" type="button" aria-label="Close floating window" title="Close" class="w-6 h-6 rounded-full inline-flex items-center justify-center text-on-surface-variant hover:bg-error-container hover:text-on-error-container transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[14px]" aria-hidden="true">close</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Live Telemetry Grid (adapts 1-col / 2-col with width) -->
+      <div id="metrics-grid" class="p-gutter-sm grid grid-cols-1 gap-1 tabular-nums">
+        <div class="flex items-center justify-between px-gutter-sm py-1 rounded-sm bg-surface-container-low">
+          <span data-design-text-token="label-sm" class="font-body text-label-sm text-on-surface-variant">CPU</span>
+          <span id="live-cpu" data-design-text-token="mono-md" class="font-mono text-mono-md text-primary">40%</span>
+        </div>
+        <div class="flex items-center justify-between px-gutter-sm py-1 rounded-sm bg-surface-container-low">
+          <span data-design-text-token="label-sm" class="font-body text-label-sm text-on-surface-variant">RAM</span>
+          <span id="live-ram" data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface">6 GB</span>
+        </div>
+        <div class="flex items-center justify-between px-gutter-sm py-1 rounded-sm bg-surface-container-low">
+          <span data-design-text-token="label-sm" class="font-body text-label-sm text-on-surface-variant">NET</span>
+          <span id="live-net" data-design-text-token="mono-md" class="font-mono text-mono-md text-secondary">400 KB/s</span>
+        </div>
+        <div class="flex items-center justify-between px-gutter-sm py-1 rounded-sm bg-surface-container-low">
+          <span data-design-text-token="label-sm" class="font-body text-label-sm text-on-surface-variant">TEMP</span>
+          <span id="live-temp" data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface">34°C</span>
+        </div>
+        <div class="flex items-center justify-between px-gutter-sm py-1 rounded-sm bg-surface-container-low">
+          <span data-design-text-token="label-sm" class="font-body text-label-sm text-on-surface-variant">PWR</span>
+          <span id="live-pwr" data-design-text-token="mono-md" class="font-mono text-mono-md text-warning">2.3W</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Minimum / Compact Strip Mode -->
+    <div id="pill-view" hidden class="px-gutter-sm py-1.5 flex items-center justify-between gap-gutter-xs bg-surface-container-lowest">
+      <div class="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 tabular-nums min-w-0">
+        <span id="pill-cpu" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-primary">40%</span>
+        <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-outline-variant">|</span>
+        <span id="pill-ram" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface">6GB</span>
+        <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-outline-variant">|</span>
+        <span id="pill-net" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-secondary">400KB/s</span>
+        <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-outline-variant">|</span>
+        <span id="pill-temp" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface">34°C</span>
+        <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-outline-variant">|</span>
+        <span id="pill-pwr" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-warning">2.3W</span>
+      </div>
+      <button id="btn-expand" type="button" aria-label="Expand floating window" title="Expand Window" class="w-5 h-5 rounded-full inline-flex items-center justify-center text-on-surface-variant hover:bg-surface-container transition-colors duration-state-change shrink-0">
+        <span class="material-symbols-outlined text-[13px]" aria-hidden="true">open_in_full</span>
+      </button>
+    </div>
+
+  </aside>
+
+  <script>
+    (function () {
+      var expanded = document.getElementById('expanded-view');
+      var pill = document.getElementById('pill-view');
+      var grid = document.getElementById('metrics-grid');
+      var btnCollapse = document.getElementById('btn-collapse');
+      var btnExpand = document.getElementById('btn-expand');
+      var manualMinimal = false;
+
+      function applyResponsiveLayout() {
+        var w = window.innerWidth || document.documentElement.clientWidth;
+        var h = window.innerHeight || document.documentElement.clientHeight;
+
+        // Switch to minimal strip when manually collapsed OR shrunk to minimum size
+        var isMinimal = manualMinimal || (h > 0 && h < 120) || (w > 0 && w < 170);
+        if (isMinimal) {
+          expanded.setAttribute('hidden', '');
+          pill.removeAttribute('hidden');
+        } else {
+          pill.setAttribute('hidden', '');
+          expanded.removeAttribute('hidden');
+          if (grid) {
+            if (w >= 260) {
+              grid.classList.remove('grid-cols-1');
+              grid.classList.add('grid-cols-2');
+            } else {
+              grid.classList.remove('grid-cols-2');
+              grid.classList.add('grid-cols-1');
+            }
+          }
+        }
+      }
+
+      if (btnCollapse && btnExpand) {
+        btnCollapse.addEventListener('click', function () {
+          manualMinimal = true;
+          applyResponsiveLayout();
+        });
+        btnExpand.addEventListener('click', function () {
+          manualMinimal = false;
+          applyResponsiveLayout();
+        });
+      }
+
+      window.addEventListener('resize', applyResponsiveLayout);
+      if (typeof ResizeObserver !== 'undefined') {
+        new ResizeObserver(applyResponsiveLayout).observe(document.documentElement);
+      }
+      applyResponsiveLayout();
+
+      // Sync window background opacity from Settings (20% - 100%, default 85%) — keeps text 100% opaque
+      var winEl = document.getElementById('floating-window');
+      var headerEl = winEl ? winEl.querySelector('header') : null;
+      var pillEl = document.getElementById('pill-view');
+      var rowEls = document.querySelectorAll('#metrics-grid > div');
+      function applyOpacity(raw) {
+        if (!winEl) return;
+        var num = parseFloat(raw);
+        if (isNaN(num)) num = 85;
+        num = Math.max(20, Math.min(100, num));
+        var a = num / 100;
+        winEl.style.opacity = '1';
+        winEl.style.backgroundColor = 'rgba(13, 15, 20, ' + a + ')';
+        if (headerEl) headerEl.style.backgroundColor = 'rgba(13, 15, 20, ' + Math.min(1, a * 0.6) + ')';
+        if (pillEl) pillEl.style.backgroundColor = 'transparent';
+        rowEls.forEach(function (r) {
+          r.style.backgroundColor = 'rgba(13, 15, 20, ' + Math.min(1, a * 0.45) + ')';
+        });
+      }
+      try {
+        var savedOp = localStorage.getItem('sysmain_floating_opacity');
+        applyOpacity(savedOp !== null ? savedOp : 85);
+      } catch (e) {
+        applyOpacity(85);
+      }
+      window.addEventListener('storage', function (ev) {
+        if (ev.key === 'sysmain_floating_opacity' && ev.newValue !== null) {
+          applyOpacity(ev.newValue);
+        }
+      });
+      try {
+        if (typeof BroadcastChannel !== 'undefined') {
+          var ch = new BroadcastChannel('sysmain_floating_prefs');
+          ch.addEventListener('message', function (ev) {
+            if (ev.data && typeof ev.data.opacity !== 'undefined') {
+              applyOpacity(ev.data.opacity);
+            }
+          });
+        }
+      } catch (e) {}
+
+      // Live telemetry updates
+      var cpuEl = document.getElementById('live-cpu');
+      var ramEl = document.getElementById('live-ram');
+      var netEl = document.getElementById('live-net');
+      var tempEl = document.getElementById('live-temp');
+      var pwrEl = document.getElementById('live-pwr');
+      var pillCpu = document.getElementById('pill-cpu');
+      var pillRam = document.getElementById('pill-ram');
+      var pillNet = document.getElementById('pill-net');
+      var pillTemp = document.getElementById('pill-temp');
+      var pillPwr = document.getElementById('pill-pwr');
+
+      setInterval(function () {
+        var cpu = Math.max(18, Math.min(82, 40 + Math.round((Math.random() - 0.5) * 6)));
+        var ram = (6.0 + (Math.random() - 0.5) * 0.2).toFixed(1);
+        var ramShort = Math.round(parseFloat(ram));
+        var net = Math.max(120, Math.round(400 + (Math.random() - 0.5) * 60));
+        var temp = Math.round(34 + (Math.random() - 0.5) * 2);
+        var pwr = (2.3 + (Math.random() - 0.5) * 0.4).toFixed(1);
+
+        if (cpuEl) cpuEl.textContent = cpu + '%';
+        if (ramEl) ramEl.textContent = ram + ' GB';
+        if (netEl) netEl.textContent = net + ' KB/s';
+        if (tempEl) tempEl.textContent = temp + '°C';
+        if (pwrEl) pwrEl.textContent = pwr + 'W';
+
+        if (pillCpu) pillCpu.textContent = cpu + '%';
+        if (pillRam) pillRam.textContent = ramShort + 'GB';
+        if (pillNet) pillNet.textContent = net + 'KB/s';
+        if (pillTemp) pillTemp.textContent = temp + '°C';
+        if (pillPwr) pillPwr.textContent = pwr + 'W';
+      }, 1000);
+    })();
+  </script>
+
+
+
+</body></html>

@@ -1,0 +1,513 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SYSMAIN — Battery</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="bd8ecdbc85535a83===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#0040A8',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#2B59C3',
+        'on-primary-container': '#D0DAFF',
+        'primary-tint': '#DBE1FF',
+        'secondary': '#006A63',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#99EFE5',
+        'on-secondary-container': '#006F67',
+        'tertiary': '#703A00',
+        'on-tertiary': '#FFFFFF',
+        'tertiary-container': '#934E00',
+        'on-tertiary-container': '#FFD2B1',
+        'warning': '#B56100',
+        'on-warning': '#060606',
+        'warning-container': '#FFEDE3',
+        'on-warning-container': '#4D2600',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFDAD5',
+        'on-error-container': '#930009',
+        'success': '#006D30',
+        'on-success': '#FFFFFF',
+        'success-container': '#95F8A7',
+        'on-success-container': '#00210A',
+        'background': '#FAF8FF',
+        'on-background': '#1A1B22',
+        'surface': '#FAF8FF',
+        'surface-dim': '#D9D9E3',
+        'surface-bright': '#FAF8FF',
+        'surface-container-lowest': '#FFFFFF',
+        'surface-container-low': '#F3F3FC',
+        'surface-container': '#EDEDF7',
+        'surface-container-high': '#E8E7F1',
+        'surface-container-highest': '#E2E2EB',
+        'on-surface': '#1A1B22',
+        'surface-variant': '#E0E2F1',
+        'on-surface-variant': '#434653',
+        'outline': '#747684',
+        'outline-variant': '#C3C6D5',
+        'inverse-surface': '#2E3037',
+        'inverse-on-surface': '#F0F0F9',
+        'inverse-primary': '#B3C5FF',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Red Hat Text"', 'sans-serif'],
+        'headline': ['"Red Hat Text"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '46px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'mono-sm': ['11px', { lineHeight: '15px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;family=Red+Hat+Text:wght@600;700&amp;family=Spline+Sans+Mono:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+    details summary::-webkit-details-marker { display: none; }
+    details[open] .accordion-chevron { transform: rotate(180deg); }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-screen w-full max-w-[390px] mx-auto bg-surface flex flex-col">
+
+    <!-- Sticky App Shell Header & 6-Tab Strip -->
+    <header class="sticky top-0 z-30 bg-surface border-b border-outline-variant">
+      <!-- Top Bar -->
+      <div class="px-gutter-lg pt-gutter-md pb-gutter-sm flex items-start justify-between gap-gutter-sm">
+        <div class="flex items-start gap-gutter-sm min-w-0">
+          <div class="flex flex-col gap-gutter-xs min-w-0">
+            <div class="flex items-center gap-gutter-sm">
+              <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface tracking-tight">SYSMAIN</h1>
+              <button type="button" id="op-mode-badge" data-mode="native" onclick="const s=this.dataset.mode===&#39;shizuku&#39;;this.dataset.mode=s?&#39;native&#39;:&#39;shizuku&#39;;this.className=s?&#39;inline-flex items-center gap-1 px-gutter-sm py-0.5 rounded-full bg-primary-tint text-primary transition-colors duration-state-change&#39;:&#39;inline-flex items-center gap-1 px-gutter-sm py-0.5 rounded-full bg-success-container text-on-success-container transition-colors duration-state-change&#39;;this.querySelector(&#39;[data-mode-dot]&#39;).className=s?&#39;w-1.5 h-1.5 rounded-full bg-primary&#39;:&#39;w-1.5 h-1.5 rounded-full bg-success&#39;;this.querySelector(&#39;[data-mode-label]&#39;).textContent=s?&#39;NATIVE&#39;:&#39;SHIZUKU&#39;;" title="Running mode: Native (tap to switch)" aria-label="App operation mode: Native" class="inline-flex items-center gap-1 px-gutter-sm py-0.5 rounded-full bg-primary-tint text-primary transition-colors duration-state-change">
+                <span data-mode-dot class="w-1.5 h-1.5 rounded-full bg-primary"></span>
+                <span data-mode-label data-design-text-token="label-sm" class="font-mono text-label-sm">NATIVE</span>
+              </button>
+            </div>
+            <!-- Live Self-Telemetry Strip -->
+            <div class="flex flex-wrap items-center gap-x-gutter-sm gap-y-0.5 text-on-surface-variant">
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm tabular-nums">SELF PID: 14820</span>
+              <span aria-hidden="true" class="text-outline">•</span>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm tabular-nums">CPU 3.2%</span>
+              <span aria-hidden="true" class="text-outline">•</span>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm tabular-nums">RAM 84 MB</span>
+              <span aria-hidden="true" class="text-outline">•</span>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm tabular-nums text-primary">426 KB/s</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-center shrink-0">
+          <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" onclick="window.location.href=&#39;../../html/FloatingWindow.html&#39;" aria-label="Open Floating Window" title="Open Floating Window" class="inline-flex items-center justify-center w-10 h-10 rounded-full text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors duration-state-change ease-state-change shrink-0">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">picture_in_picture_alt</span>
+          </button>
+          <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" onclick="window.location.href=&#39;../settings/Settings.html&#39;" aria-label="Open Settings" class="inline-flex items-center justify-center w-10 h-10 -mr-gutter-xs rounded-full text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors duration-state-change ease-state-change shrink-0">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">settings</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 6-Tab Material 3 Scrollable Strip -->
+      <nav aria-label="Primary sections" data-component-id="tabs-horizontal" data-component-type="tabs" data-component-variant="horizontal">
+        <div role="tablist" aria-label="SYSMAIN modules" class="flex items-center overflow-x-auto no-scrollbar px-gutter-sm">
+          <button role="tab" id="tab-summary" aria-selected="false" tabindex="-1" class="shrink-0 px-gutter-md py-gutter-md text-on-surface-variant hover:text-on-surface border-b-2 border-transparent transition-colors duration-state-change">
+            <span data-design-text-token="label-lg" class="font-body text-label-lg">Summary</span>
+          </button>
+          <button role="tab" id="tab-processes" aria-selected="false" tabindex="-1" class="shrink-0 px-gutter-md py-gutter-md text-on-surface-variant hover:text-on-surface border-b-2 border-transparent transition-colors duration-state-change">
+            <span data-design-text-token="label-lg" class="font-body text-label-lg">Processes</span>
+          </button>
+          <button role="tab" id="tab-storage" aria-selected="false" tabindex="-1" class="shrink-0 px-gutter-md py-gutter-md text-on-surface-variant hover:text-on-surface border-b-2 border-transparent transition-colors duration-state-change">
+            <span data-design-text-token="label-lg" class="font-body text-label-lg">Storage</span>
+          </button>
+          <button role="tab" id="tab-battery" aria-selected="true" tabindex="0" class="shrink-0 px-gutter-md py-gutter-md text-primary border-b-2 border-primary transition-colors duration-state-change">
+            <span data-design-text-token="label-lg" class="font-body text-label-lg">Battery</span>
+          </button>
+          <button role="tab" id="tab-network" aria-selected="false" tabindex="-1" class="shrink-0 px-gutter-md py-gutter-md text-on-surface-variant hover:text-on-surface border-b-2 border-transparent transition-colors duration-state-change">
+            <span data-design-text-token="label-lg" class="font-body text-label-lg">Network</span>
+          </button>
+          <button role="tab" id="tab-device-info" aria-selected="false" tabindex="-1" class="shrink-0 px-gutter-md py-gutter-md text-on-surface-variant hover:text-on-surface border-b-2 border-transparent transition-colors duration-state-change">
+            <span data-design-text-token="label-lg" class="font-body text-label-lg">Device Info</span>
+          </button>
+        </div>
+      </nav>
+    </header>
+
+    <!-- Main Battery Content -->
+    <main class="flex-1 p-page-margin flex flex-col gap-gutter-md pb-gutter-xl">
+
+      <!-- Battery Charge & Power Overview Card -->
+      <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface-container-lowest border border-outline-variant rounded-lg p-gutter-lg flex flex-col gap-gutter-md">
+        <header class="flex items-start justify-between gap-gutter-sm">
+          <div class="flex flex-col gap-0.5">
+            <div class="flex items-baseline gap-gutter-sm">
+              <span data-design-text-token="display-lg-mobile" class="font-headline text-display-lg-mobile text-on-surface tabular-nums">78%</span>
+              <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-0.5 rounded-full bg-warning-container text-on-warning-container">
+                <span class="material-symbols-outlined text-[14px]" aria-hidden="true">battery_horiz_075</span>
+                <span data-design-text-token="label-sm" class="font-body text-label-sm">Discharging</span>
+              </span>
+            </div>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">~11h 40m remaining • Screen-on est. 5h 15m</p>
+          </div>
+          <div class="w-10 h-10 rounded-md bg-success-container text-on-success-container flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">battery_charging_80</span>
+          </div>
+        </header>
+
+        <!-- Charge Level Track -->
+        <div class="w-full h-3 rounded-full bg-surface-container-high overflow-hidden">
+          <div class="h-full rounded-full bg-success" style="width: 78%;"></div>
+        </div>
+
+        <!-- Live Current & Power Draw -->
+        <div class="flex items-center justify-between gap-gutter-sm bg-surface-container-low border border-outline-variant rounded-md px-gutter-md py-gutter-sm">
+          <div class="flex items-center gap-gutter-xs">
+            <span class="material-symbols-outlined text-warning text-[18px]" aria-hidden="true">bolt</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface">Live Power Draw</span>
+          </div>
+          <span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface tabular-nums">-420 mA • 1.6 W</span>
+        </div>
+
+        <!-- Compact 3-Column Metrics Strip -->
+        <div class="grid grid-cols-3 gap-gutter-xs">
+          <div class="bg-surface-container-low border border-outline-variant rounded-md p-gutter-sm flex flex-col gap-0.5">
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Temp</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface tabular-nums">34.2°C</span>
+          </div>
+          <div class="bg-surface-container-low border border-outline-variant rounded-md p-gutter-sm flex flex-col gap-0.5">
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Voltage</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface tabular-nums">3.92 V</span>
+          </div>
+          <div class="bg-surface-container-low border border-outline-variant rounded-md p-gutter-sm flex flex-col gap-0.5">
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Health</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-success tabular-nums">Good (96%)</span>
+          </div>
+        </div>
+      </article>
+
+      <!-- Battery History Card (Non-collapsible) -->
+      <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface-container-lowest border border-outline-variant rounded-lg p-gutter-lg flex flex-col gap-gutter-md">
+        <header class="flex items-baseline justify-between gap-gutter-sm">
+          <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Battery History</h2>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant tabular-nums">-3.6% / hr avg</span>
+        </header>
+
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <div class="flex items-center gap-gutter-md">
+            <div class="flex items-center gap-gutter-xs">
+              <span class="w-2.5 h-2.5 rounded-full bg-success"></span>
+              <span data-design-text-token="label-sm" class="font-body text-label-sm text-on-surface">Charging</span>
+            </div>
+            <div class="flex items-center gap-gutter-xs">
+              <span class="w-2.5 h-2.5 rounded-full bg-warning"></span>
+              <span data-design-text-token="label-sm" class="font-body text-label-sm text-on-surface">Discharging</span>
+            </div>
+          </div>
+          <div class="flex items-center gap-gutter-xs" role="group" aria-label="Battery graph timeframe">
+            <button type="button" data-tf="6h" data-duration-label="Last 6h" aria-pressed="true" class="px-gutter-sm py-0.5 rounded-full bg-primary text-on-primary transition-colors duration-state-change">
+              <span data-design-text-token="label-sm" class="font-mono text-label-sm">6h</span>
+            </button>
+            <button type="button" data-tf="12h" data-duration-label="Last 12h" aria-pressed="false" class="px-gutter-sm py-0.5 rounded-full bg-surface-container-lowest border border-outline-variant text-on-surface-variant hover:bg-surface-container transition-colors duration-state-change">
+              <span data-design-text-token="label-sm" class="font-mono text-label-sm">12h</span>
+            </button>
+            <button type="button" data-tf="24h" data-duration-label="Last 24h" aria-pressed="false" class="px-gutter-sm py-0.5 rounded-full bg-surface-container-lowest border border-outline-variant text-on-surface-variant hover:bg-surface-container transition-colors duration-state-change">
+              <span data-design-text-token="label-sm" class="font-mono text-label-sm">24h</span>
+            </button>
+            <button type="button" data-tf="last" data-duration-label="Since last charge" aria-pressed="false" aria-label="Since last full charge" title="Since last full charge" class="inline-flex items-center justify-center px-gutter-sm py-0.5 rounded-full bg-surface-container-lowest border border-outline-variant text-on-surface-variant hover:bg-surface-container transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[15px]" aria-hidden="true">battery_charging_full</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="bg-surface-container-low border border-outline-variant rounded-md p-gutter-sm">
+          <svg id="battery-chart" viewBox="0 0 300 84" class="w-full h-24 overflow-visible" role="img" aria-label="Battery charging and discharging history chart">
+            <defs>
+              <pattern id="grid-battery-tab" width="15" height="14" patternUnits="userSpaceOnUse">
+                <path d="M 15 0 L 0 0 0 14" fill="none" stroke="#EDEDF7" stroke-width="1"></path>
+              </pattern>
+            </defs>
+            <rect x="0" y="0" width="300" height="70" fill="url(#grid-battery-tab)" stroke="#C3C6D5" stroke-width="1"></rect>
+            <line x1="0" y1="35" x2="300" y2="35" stroke="#C3C6D5" stroke-width="1" stroke-dasharray="2 2"></line>
+            <text x="4" y="10" fill="#434653" font-size="9" font-family="Spline Sans Mono">100%</text>
+            <text x="4" y="33" fill="#434653" font-size="9" font-family="Spline Sans Mono">50%</text>
+            <text x="4" y="67" fill="#434653" font-size="9" font-family="Spline Sans Mono">0%</text>
+            <polygon id="battery-charge-area" points="0,70 0,38 60,12 60,70" fill="#95F8A7" opacity="0.55"></polygon>
+            <polygon id="battery-discharge-area" points="60,70 60,12 120,17 180,22 240,27 300,32 300,70" fill="#FFEDE3" opacity="0.75"></polygon>
+            <polyline id="battery-charge-line" points="0,38 60,12" fill="none" stroke="#006D30" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></polyline>
+            <polyline id="battery-discharge-line" points="60,12 120,17 180,22 240,27 300,32" fill="none" stroke="#B56100" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></polyline>
+          </svg>
+        </div>
+
+        <!-- Last Full Charge Date & Time -->
+        <div class="flex items-center justify-between gap-gutter-sm bg-surface-container-low border border-outline-variant rounded-md px-gutter-md py-gutter-sm">
+          <div class="flex items-center gap-gutter-xs">
+            <span class="material-symbols-outlined text-success text-[18px]" aria-hidden="true">event_available</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface">Last Full Charge</span>
+          </div>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface tabular-nums">Dec 12, 2026 • 06:15 AM</span>
+        </div>
+
+        <div class="grid grid-cols-2 gap-gutter-sm">
+          <div class="bg-surface-container-low border border-outline-variant rounded-md p-gutter-sm flex flex-col gap-0.5">
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Screen On</span>
+            <span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface tabular-nums">3h 42m</span>
+          </div>
+          <div class="bg-surface-container-low border border-outline-variant rounded-md p-gutter-sm flex flex-col gap-0.5">
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Deep Sleep</span>
+            <span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface tabular-nums">4h 18m (92%)</span>
+          </div>
+        </div>
+      </article>
+
+      <!-- Per App Battery Usage Accordion -->
+      <details data-component-id="accordion-single" data-component-type="accordion" data-component-variant="single" open class="bg-surface-container-lowest border border-outline-variant rounded-lg overflow-hidden">
+        <summary class="list-none cursor-pointer p-gutter-lg flex items-center gap-gutter-md select-none hover:bg-surface-container-low transition-colors duration-state-change">
+          <span class="material-symbols-outlined accordion-chevron text-on-surface-variant text-[22px] transition-transform duration-surface-enter shrink-0" aria-hidden="true">expand_more</span>
+          <div class="flex-1 min-w-0 flex items-baseline justify-between gap-gutter-sm">
+            <span data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface shrink-0">Per App Battery Usage</span>
+            <span id="app-usage-duration" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant truncate">Last 6h</span>
+          </div>
+        </summary>
+
+        <div class="px-gutter-lg pb-gutter-lg pt-gutter-sm border-t border-outline-variant bg-surface-container-low flex flex-col gap-gutter-sm">
+          <!-- Consumer 1 -->
+          <div class="bg-surface-container-lowest border border-outline-variant rounded-md px-gutter-md py-gutter-sm flex flex-col gap-gutter-xs">
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <div class="flex items-center gap-gutter-sm min-w-0">
+                <span class="material-symbols-outlined text-primary text-[18px]" aria-hidden="true">smartphone</span>
+                <span data-design-text-token="title-md" class="font-body text-title-md text-on-surface truncate">Screen (LTPO OLED)</span>
+              </div>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-primary tabular-nums shrink-0">28% • 324 mAh</span>
+            </div>
+            <div class="w-full h-1.5 rounded-full bg-surface-container-high overflow-hidden">
+              <div class="h-full rounded-full bg-primary" style="width: 28%;"></div>
+            </div>
+          </div>
+
+          <!-- Consumer 2 -->
+          <div class="bg-surface-container-lowest border border-outline-variant rounded-md px-gutter-md py-gutter-sm flex flex-col gap-gutter-xs">
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <div class="flex items-center gap-gutter-sm min-w-0">
+                <span class="material-symbols-outlined text-primary text-[18px]" aria-hidden="true">public</span>
+                <span data-design-text-token="title-md" class="font-body text-title-md text-on-surface truncate">Chrome</span>
+              </div>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface tabular-nums shrink-0">18% • 208 mAh</span>
+            </div>
+            <div class="w-full h-1.5 rounded-full bg-surface-container-high overflow-hidden">
+              <div class="h-full rounded-full bg-primary-container" style="width: 18%;"></div>
+            </div>
+          </div>
+
+          <!-- Consumer 3 -->
+          <div class="bg-surface-container-lowest border border-outline-variant rounded-md px-gutter-md py-gutter-sm flex flex-col gap-gutter-xs">
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <div class="flex items-center gap-gutter-sm min-w-0">
+                <span class="material-symbols-outlined text-success text-[18px]" aria-hidden="true">music_note</span>
+                <span data-design-text-token="title-md" class="font-body text-title-md text-on-surface truncate">Spotify</span>
+              </div>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface tabular-nums shrink-0">11% • 127 mAh</span>
+            </div>
+            <div class="w-full h-1.5 rounded-full bg-surface-container-high overflow-hidden">
+              <div class="h-full rounded-full bg-secondary" style="width: 11%;"></div>
+            </div>
+          </div>
+        </div>
+      </details>
+
+      <!-- Hardware & Cell Specifications Accordion -->
+      <details data-component-id="accordion-single" data-component-type="accordion" data-component-variant="single" class="bg-surface-container-lowest border border-outline-variant rounded-lg overflow-hidden">
+        <summary class="list-none cursor-pointer p-gutter-lg flex items-center gap-gutter-md select-none hover:bg-surface-container-low transition-colors duration-state-change">
+          <span class="material-symbols-outlined accordion-chevron text-on-surface-variant text-[22px] transition-transform duration-surface-enter shrink-0" aria-hidden="true">expand_more</span>
+          <div class="flex-1 min-w-0 flex items-baseline justify-between gap-gutter-sm">
+            <span data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Cell Specifications</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant tabular-nums">184 cycles</span>
+          </div>
+        </summary>
+
+        <div class="px-gutter-lg pb-gutter-lg pt-gutter-sm border-t border-outline-variant bg-surface-container-low flex flex-col gap-gutter-sm">
+          <div class="flex items-center justify-between py-1 border-b border-outline-variant">
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Technology</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface">Li-Ion Polymer</span>
+          </div>
+          <div class="flex items-center justify-between py-1 border-b border-outline-variant">
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Design Capacity</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface tabular-nums">4,575 mAh</span>
+          </div>
+          <div class="flex items-center justify-between py-1 border-b border-outline-variant">
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Est. Full Capacity</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface tabular-nums">4,392 mAh</span>
+          </div>
+          <div class="flex items-center justify-between py-1">
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Fast Charge</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface">USB-PD 3.0 PPS (30W)</span>
+          </div>
+        </div>
+      </details>
+
+    </main>
+  </div>
+
+  <script>
+    const chartData = {
+      '6h': {
+        charge: '0,38 60,12',
+        chargeArea: '0,70 0,38 60,12 60,70',
+        discharge: '60,12 120,17 180,22 240,27 300,32',
+        dischargeArea: '60,70 60,12 120,17 180,22 240,27 300,32 300,70'
+      },
+      '12h': {
+        charge: '0,48 90,8',
+        chargeArea: '0,70 0,48 90,8 90,70',
+        discharge: '90,8 150,15 210,21 270,28 300,32',
+        dischargeArea: '90,70 90,8 150,15 210,21 270,28 300,32 300,70'
+      },
+      '24h': {
+        charge: '0,56 75,8',
+        chargeArea: '0,70 0,56 75,8 75,70',
+        discharge: '75,8 135,16 195,24 255,28 300,32',
+        dischargeArea: '75,70 75,8 135,16 195,24 255,28 300,32 300,70'
+      },
+      'last': {
+        charge: '0,54 45,8',
+        chargeArea: '0,70 0,54 45,8 45,70',
+        discharge: '45,8 110,14 175,20 240,26 300,32',
+        dischargeArea: '45,70 45,8 110,14 175,20 240,26 300,32 300,70'
+      }
+    };
+    const tfButtons = document.querySelectorAll('[data-tf]');
+    const chargeLine = document.getElementById('battery-charge-line');
+    const chargeArea = document.getElementById('battery-charge-area');
+    const dischargeLine = document.getElementById('battery-discharge-line');
+    const dischargeArea = document.getElementById('battery-discharge-area');
+    const appUsageDuration = document.getElementById('app-usage-duration');
+
+    tfButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const tf = btn.getAttribute('data-tf');
+        const durationLabel = btn.getAttribute('data-duration-label');
+        tfButtons.forEach(b => {
+          const active = b === btn;
+          b.setAttribute('aria-pressed', String(active));
+          const isIcon = b.getAttribute('data-tf') === 'last';
+          b.className = active
+            ? (isIcon ? 'inline-flex items-center justify-center px-gutter-sm py-0.5 rounded-full bg-primary text-on-primary transition-colors duration-state-change' : 'px-gutter-sm py-0.5 rounded-full bg-primary text-on-primary transition-colors duration-state-change')
+            : (isIcon ? 'inline-flex items-center justify-center px-gutter-sm py-0.5 rounded-full bg-surface-container-lowest border border-outline-variant text-on-surface-variant hover:bg-surface-container transition-colors duration-state-change' : 'px-gutter-sm py-0.5 rounded-full bg-surface-container-lowest border border-outline-variant text-on-surface-variant hover:bg-surface-container transition-colors duration-state-change');
+        });
+        const series = chartData[tf];
+        chargeLine.setAttribute('points', series.charge);
+        chargeArea.setAttribute('points', series.chargeArea);
+        dischargeLine.setAttribute('points', series.discharge);
+        dischargeArea.setAttribute('points', series.dischargeArea);
+        if (appUsageDuration && durationLabel) {
+          appUsageDuration.textContent = durationLabel;
+        }
+      });
+    });
+  </script>
+  <script>
+    // Live Self-PID telemetry strip
+    (function() {
+      const spans = Array.from(document.querySelectorAll("header span"));
+      const cpuSpan = spans.find(s => /^CPU\s+[\d.]+%$/.test(s.textContent.trim()));
+      const ramSpan = spans.find(s => /^RAM\s+[\d.]+\s*MB$/.test(s.textContent.trim()));
+      const netSpan = spans.find(s => /^[\d.]+\s*KB\/s$/.test(s.textContent.trim()));
+      if (!cpuSpan && !ramSpan && !netSpan) return;
+      setInterval(() => {
+        if (cpuSpan) cpuSpan.textContent = "CPU " + (3.2 + (Math.random() - 0.5) * 0.8).toFixed(1) + "%";
+        if (ramSpan) ramSpan.textContent = "RAM " + Math.round(84 + (Math.random() - 0.5) * 4) + " MB";
+        if (netSpan) netSpan.textContent = Math.max(120, Math.round(426 + (Math.random() - 0.5) * 70)) + " KB/s";
+      }, 1000);
+    })();
+  </script>
+  <script>
+    // Live Battery telemetry & discharge curve update
+    (function() {
+      const spans = Array.from(document.querySelectorAll("main span"));
+      const powerEl = spans.find(s => s.textContent.includes("-420 mA"));
+      const tempEl = spans.find(s => s.textContent.trim() === "34.2°C");
+      const voltEl = spans.find(s => s.textContent.trim() === "3.92 V");
+      setInterval(() => {
+        const ma = Math.round(-420 + (Math.random() - 0.5) * 50);
+        const w = (Math.abs(ma) * 3.92 / 1000).toFixed(1);
+        if (powerEl) powerEl.textContent = ma + " mA • " + w + " W";
+        if (tempEl) tempEl.textContent = (34.2 + (Math.random() - 0.5) * 0.2).toFixed(1) + "°C";
+        if (voltEl) voltEl.textContent = (3.92 + (Math.random() - 0.5) * 0.04).toFixed(2) + " V";
+        if (dischargeLine && dischargeArea) {
+          const pts = dischargeLine.getAttribute("points").trim().split(/\s+/).map(p => p.split(",").map(Number));
+          if (pts.length > 1) {
+            const last = pts[pts.length - 1];
+            last[1] = Math.max(18, Math.min(44, Math.round(32 + (Math.random() - 0.5) * 4)));
+            const s = pts.map(p => p[0] + "," + p[1]).join(" ");
+            dischargeLine.setAttribute("points", s);
+            dischargeArea.setAttribute("points", pts[0][0] + ",70 " + s + " 300,70");
+          }
+        }
+      }, 1000);
+    })();
+  </script>
+
+</body></html>

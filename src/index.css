@@ -1,0 +1,295 @@
+@import "tailwindcss";
+@custom-variant dark (.dark &);
+
+:root {
+  --sys-primary: #0040A8;
+  --sys-on-primary: #FFFFFF;
+  --sys-primary-container: #2B59C3;
+  --sys-on-primary-container: #D0DAFF;
+  --sys-primary-tint: #DBE1FF;
+  --sys-secondary: #006A63;
+  --sys-on-secondary: #FFFFFF;
+  --sys-secondary-container: #99EFE5;
+  --sys-on-secondary-container: #006F67;
+  --sys-tertiary: #703A00;
+  --sys-on-tertiary: #FFFFFF;
+  --sys-tertiary-container: #934E00;
+  --sys-on-tertiary-container: #FFD2B1;
+  --sys-warning: #B56100;
+  --sys-on-warning: #060606;
+  --sys-warning-container: #FFEDE3;
+  --sys-on-warning-container: #4D2600;
+  --sys-error: #BA1A1A;
+  --sys-on-error: #FFFFFF;
+  --sys-error-container: #FFDAD5;
+  --sys-on-error-container: #930009;
+  --sys-success: #006D30;
+  --sys-on-success: #FFFFFF;
+  --sys-success-container: #95F8A7;
+  --sys-on-success-container: #00210A;
+  --sys-background: #FAF8FF;
+  --sys-on-background: #1A1B22;
+  --sys-surface: #FAF8FF;
+  --sys-surface-dim: #D9D9E3;
+  --sys-surface-bright: #FAF8FF;
+  --sys-surface-container-lowest: #FFFFFF;
+  --sys-surface-container-low: #F3F3FC;
+  --sys-surface-container: #EDEDF7;
+  --sys-surface-container-high: #E8E7F1;
+  --sys-surface-container-highest: #E2E2EB;
+  --sys-on-surface: #1A1B22;
+  --sys-surface-variant: #E0E2F1;
+  --sys-on-surface-variant: #434653;
+  --sys-outline: #747684;
+  --sys-outline-variant: #C3C6D5;
+  --sys-inverse-surface: #2E3037;
+  --sys-inverse-on-surface: #F0F0F9;
+  --sys-inverse-primary: #B3C5FF;
+  --sys-grid-line: #EDEDF7;
+  --sys-chart-axis: #C3C6D5;
+  --sys-chart-text: #434653;
+  --sys-chart-cpu-area: #DBE1FF;
+  --sys-chart-bat-area: #95F8A7;
+  --sys-chart-bat-discharge-area: #FFEDE3;
+}
+
+.dark {
+  --sys-primary: #B3C5FF;
+  --sys-on-primary: #002A76;
+  --sys-primary-container: #0040A8;
+  --sys-on-primary-container: #9DB5FF;
+  --sys-primary-tint: #1E2D56;
+  --sys-secondary: #84D5CC;
+  --sys-on-secondary: #003733;
+  --sys-secondary-container: #006861;
+  --sys-on-secondary-container: #92E3DA;
+  --sys-tertiary: #FFB77E;
+  --sys-on-tertiary: #4D2600;
+  --sys-tertiary-container: #703A00;
+  --sys-on-tertiary-container: #F3A666;
+  --sys-warning: #FFB77E;
+  --sys-on-warning: #4D2600;
+  --sys-warning-container: #6E3900;
+  --sys-on-warning-container: #FFDCC3;
+  --sys-error: #FFB4AB;
+  --sys-on-error: #690004;
+  --sys-error-container: #930009;
+  --sys-on-error-container: #FFDAD5;
+  --sys-success: #7FDA90;
+  --sys-on-success: #003916;
+  --sys-success-container: #005323;
+  --sys-on-success-container: #9BF7AA;
+  --sys-background: #0D0F14;
+  --sys-on-background: #E2E2EB;
+  --sys-surface: #0D0F14;
+  --sys-surface-dim: #0D0F14;
+  --sys-surface-bright: #3C4356;
+  --sys-surface-container-lowest: #181B24;
+  --sys-surface-container-low: #212531;
+  --sys-surface-container: #2A2F3E;
+  --sys-surface-container-high: #323849;
+  --sys-surface-container-highest: #3C4356;
+  --sys-on-surface: #E2E2EB;
+  --sys-surface-variant: #4F566B;
+  --sys-on-surface-variant: #C8CBD8;
+  --sys-outline: #8E95AA;
+  --sys-outline-variant: #4F566B;
+  --sys-inverse-surface: #E2E2EB;
+  --sys-inverse-on-surface: #2F3037;
+  --sys-inverse-primary: #2B58BF;
+  --sys-grid-line: #24262E;
+  --sys-chart-axis: #434653;
+  --sys-chart-text: #C3C6D5;
+  --sys-chart-cpu-area: #1E2D56;
+  --sys-chart-bat-area: #005323;
+  --sys-chart-bat-discharge-area: #6E3900;
+}
+
+@theme {
+  --color-primary: var(--sys-primary);
+  --color-on-primary: var(--sys-on-primary);
+  --color-primary-container: var(--sys-primary-container);
+  --color-on-primary-container: var(--sys-on-primary-container);
+  --color-primary-tint: var(--sys-primary-tint);
+  --color-secondary: var(--sys-secondary);
+  --color-on-secondary: var(--sys-on-secondary);
+  --color-secondary-container: var(--sys-secondary-container);
+  --color-on-secondary-container: var(--sys-on-secondary-container);
+  --color-tertiary: var(--sys-tertiary);
+  --color-on-tertiary: var(--sys-on-tertiary);
+  --color-tertiary-container: var(--sys-tertiary-container);
+  --color-on-tertiary-container: var(--sys-on-tertiary-container);
+  --color-warning: var(--sys-warning);
+  --color-on-warning: var(--sys-on-warning);
+  --color-warning-container: var(--sys-warning-container);
+  --color-on-warning-container: var(--sys-on-warning-container);
+  --color-error: var(--sys-error);
+  --color-on-error: var(--sys-on-error);
+  --color-error-container: var(--sys-error-container);
+  --color-on-error-container: var(--sys-on-error-container);
+  --color-success: var(--sys-success);
+  --color-on-success: var(--sys-on-success);
+  --color-success-container: var(--sys-success-container);
+  --color-on-success-container: var(--sys-on-success-container);
+  --color-background: var(--sys-background);
+  --color-on-background: var(--sys-on-background);
+  --color-surface: var(--sys-surface);
+  --color-surface-dim: var(--sys-surface-dim);
+  --color-surface-bright: var(--sys-surface-bright);
+  --color-surface-container-lowest: var(--sys-surface-container-lowest);
+  --color-surface-container-low: var(--sys-surface-container-low);
+  --color-surface-container: var(--sys-surface-container);
+  --color-surface-container-high: var(--sys-surface-container-high);
+  --color-surface-container-highest: var(--sys-surface-container-highest);
+  --color-on-surface: var(--sys-on-surface);
+  --color-surface-variant: var(--sys-surface-variant);
+  --color-on-surface-variant: var(--sys-on-surface-variant);
+  --color-outline: var(--sys-outline);
+  --color-outline-variant: var(--sys-outline-variant);
+  --color-inverse-surface: var(--sys-inverse-surface);
+  --color-inverse-on-surface: var(--sys-inverse-on-surface);
+  --color-inverse-primary: var(--sys-inverse-primary);
+
+  --radius-sm: 6px;
+  --radius-DEFAULT: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+  --radius-full: 9999px;
+
+  --spacing-gutter-xs: 4px;
+  --spacing-gutter-sm: 8px;
+  --spacing-gutter-md: 12px;
+  --spacing-gutter-lg: 16px;
+  --spacing-gutter-xl: 24px;
+  --spacing-section: 32px;
+  --spacing-page-margin: 16px;
+
+  --font-display: "Red Hat Text", sans-serif;
+  --font-headline: "Red Hat Text", sans-serif;
+  --font-title: "Instrument Sans", sans-serif;
+  --font-body: "Instrument Sans", sans-serif;
+  --font-label: "Instrument Sans", sans-serif;
+  --font-mono: "Spline Sans Mono", monospace;
+
+  --transition-duration-state-change: 120ms;
+  --transition-duration-surface-enter: 220ms;
+  --transition-duration-surface-exit: 160ms;
+
+  --transition-timing-function-state-change: ease-out;
+  --transition-timing-function-surface-enter: cubic-bezier(0.2, 0, 0, 1);
+  --transition-timing-function-surface-exit: cubic-bezier(0.3, 0, 1, 1);
+}
+
+@layer utilities {
+  .text-display-lg {
+    font-size: 40px;
+    line-height: 46px;
+    letter-spacing: -0.5px;
+    font-weight: 700;
+  }
+  .text-display-lg-mobile {
+    font-size: 28px;
+    line-height: 34px;
+    letter-spacing: -0.25px;
+    font-weight: 700;
+  }
+  .text-headline-lg {
+    font-size: 24px;
+    line-height: 30px;
+    letter-spacing: -0.2px;
+    font-weight: 700;
+  }
+  .text-headline-md {
+    font-size: 18px;
+    line-height: 24px;
+    letter-spacing: 0px;
+    font-weight: 600;
+  }
+  .text-title-md {
+    font-size: 15px;
+    line-height: 20px;
+    letter-spacing: 0px;
+    font-weight: 600;
+  }
+  .text-body-md {
+    font-size: 14px;
+    line-height: 20px;
+    letter-spacing: 0px;
+    font-weight: 400;
+  }
+  .text-body-sm {
+    font-size: 12px;
+    line-height: 16px;
+    letter-spacing: 0.1px;
+    font-weight: 500;
+  }
+  .text-label-lg {
+    font-size: 13px;
+    line-height: 18px;
+    letter-spacing: 0.2px;
+    font-weight: 600;
+  }
+  .text-label-sm {
+    font-size: 11px;
+    line-height: 14px;
+    letter-spacing: 0.3px;
+    font-weight: 600;
+  }
+  .text-mono-md {
+    font-size: 13px;
+    line-height: 18px;
+    letter-spacing: 0px;
+    font-weight: 600;
+  }
+  .text-mono-sm {
+    font-size: 11px;
+    line-height: 15px;
+    letter-spacing: 0px;
+    font-weight: 500;
+  }
+  .min-h-screen {
+    min-height: 100vh;
+    min-height: 100dvh;
+  }
+}
+
+html {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+body {
+  overscroll-behavior-y: contain;
+  padding-top: env(safe-area-inset-top);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.material-symbols-outlined {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  line-height: 1 !important;
+  box-sizing: content-box;
+  overflow: hidden;
+  white-space: nowrap;
+  direction: ltr;
+  vertical-align: middle;
+  font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+}
+
+details summary::-webkit-details-marker {
+  display: none;
+}
+
+details[open] .accordion-chevron {
+  transform: rotate(180deg);
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}

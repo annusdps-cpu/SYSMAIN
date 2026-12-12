@@ -1,0 +1,6 @@
+{
+  "name": "SYSMAIN",
+  "description": "Android System Telemetry & Hardware Diagnostics Console (API 37)",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

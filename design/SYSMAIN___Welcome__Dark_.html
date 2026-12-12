@@ -1,0 +1,346 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SYSMAIN — Welcome (Dark)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="b586c32ba2ae1283===../../design-systems/dark/tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#B3C5FF',
+        'on-primary': '#002A76',
+        'primary-container': '#0040A8',
+        'on-primary-container': '#9DB5FF',
+        'primary-tint': '#1E2D56',
+        'secondary': '#84D5CC',
+        'on-secondary': '#003733',
+        'secondary-container': '#006861',
+        'on-secondary-container': '#92E3DA',
+        'tertiary': '#FFB77E',
+        'on-tertiary': '#4D2600',
+        'tertiary-container': '#703A00',
+        'on-tertiary-container': '#F3A666',
+        'warning': '#FFB77E',
+        'on-warning': '#4D2600',
+        'warning-container': '#6E3900',
+        'on-warning-container': '#FFDCC3',
+        'error': '#FFB4AB',
+        'on-error': '#690004',
+        'error-container': '#930009',
+        'on-error-container': '#FFDAD5',
+        'success': '#7FDA90',
+        'on-success': '#003916',
+        'success-container': '#005323',
+        'on-success-container': '#9BF7AA',
+        'background': '#0D0F14',
+        'on-background': '#E2E2EB',
+        'surface': '#0D0F14',
+        'surface-dim': '#0D0F14',
+        'surface-bright': '#3C4356',
+        'surface-container-lowest': '#181B24',
+        'surface-container-low': '#212531',
+        'surface-container': '#2A2F3E',
+        'surface-container-high': '#323849',
+        'surface-container-highest': '#3C4356',
+        'on-surface': '#E2E2EB',
+        'surface-variant': '#4F566B',
+        'on-surface-variant': '#C8CBD8',
+        'outline': '#8E95AA',
+        'outline-variant': '#4F566B',
+        'inverse-surface': '#E2E2EB',
+        'inverse-on-surface': '#2F3037',
+        'inverse-primary': '#2B58BF',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Red Hat Text"', 'sans-serif'],
+        'headline': ['"Red Hat Text"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '46px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'mono-sm': ['11px', { lineHeight: '15px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;family=Red+Hat+Text:wght@600;700&amp;family=Spline+Sans+Mono:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-screen w-full max-w-[390px] mx-auto bg-surface flex flex-col justify-between p-page-margin">
+
+    <!-- Top App Intro -->
+    <header class="pt-gutter-lg flex flex-col gap-gutter-md">
+      <div class="flex items-center justify-between gap-gutter-sm">
+        <div class="flex items-center gap-gutter-sm">
+          <div class="w-11 h-11 rounded-md bg-primary text-on-primary flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[24px]" aria-hidden="true">monitoring</span>
+          </div>
+          <div class="flex flex-col">
+            <div class="flex items-center gap-gutter-sm">
+              <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface tracking-tight">SYSMAIN</h1>
+              <span class="inline-flex items-center px-gutter-sm py-0.5 rounded-full bg-primary-tint text-primary">
+                <span data-design-text-token="label-sm" class="font-mono text-label-sm">API 37</span>
+              </span>
+            </div>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant">Android System Telemetry</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex flex-col gap-gutter-xs pt-gutter-xs">
+        <h2 data-design-text-token="display-lg-mobile" class="font-headline text-display-lg-mobile text-on-surface text-balance">
+          Full visibility into your device hardware.
+        </h2>
+        <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant text-pretty">
+          Monitor live CPU clusters, active processes, storage partitions, battery draw, and network throughput—processed locally on your phone.
+        </p>
+      </div>
+    </header>
+
+    <!-- Permissions Setup Section -->
+    <main class="flex-1 flex flex-col justify-center py-gutter-lg gap-gutter-md">
+      <div class="flex items-baseline justify-between gap-gutter-sm px-gutter-xs">
+        <h3 data-design-text-token="label-lg" class="font-body text-label-lg text-primary">App Permissions</h3>
+        <span id="perm-progress" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant tabular-nums">1 of 8 granted</span>
+      </div>
+
+      <div class="bg-surface-container-lowest border border-outline-variant rounded-lg divide-y divide-outline-variant">
+        <!-- 1. Notifications -->
+        <div class="p-gutter-md flex items-center justify-between gap-gutter-sm">
+          <div class="flex items-start gap-gutter-sm min-w-0">
+            <div class="w-9 h-9 rounded-md bg-primary-tint text-primary flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">notifications</span>
+            </div>
+            <div class="flex flex-col gap-0.5 min-w-0">
+              <span data-design-text-token="title-md" class="font-body text-title-md text-on-surface">Notifications</span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant text-pretty">Persistent status &amp; thermal alerts</span>
+            </div>
+          </div>
+          <button type="button" data-perm-btn data-granted="true" aria-pressed="true" class="shrink-0 px-gutter-md py-1.5 rounded-full bg-success-container text-on-success-container transition-colors duration-state-change">
+            <span data-design-text-token="label-sm" class="font-body text-label-sm">Granted</span>
+          </button>
+        </div>
+
+        <!-- 2. Accessibility -->
+        <div class="p-gutter-md flex items-center justify-between gap-gutter-sm">
+          <div class="flex items-start gap-gutter-sm min-w-0">
+            <div class="w-9 h-9 rounded-md bg-surface-container text-on-surface-variant flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">accessibility_new</span>
+            </div>
+            <div class="flex flex-col gap-0.5 min-w-0">
+              <span data-design-text-token="title-md" class="font-body text-title-md text-on-surface">Accessibility</span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant text-pretty">Detect active foreground window</span>
+            </div>
+          </div>
+          <button type="button" data-perm-btn data-granted="false" aria-pressed="false" class="shrink-0 px-gutter-md py-1.5 rounded-full bg-primary-tint text-primary hover:bg-primary hover:text-on-primary transition-colors duration-state-change">
+            <span data-design-text-token="label-sm" class="font-body text-label-sm">Allow</span>
+          </button>
+        </div>
+
+        <!-- 3. Usage Access -->
+        <div class="p-gutter-md flex items-center justify-between gap-gutter-sm">
+          <div class="flex items-start gap-gutter-sm min-w-0">
+            <div class="w-9 h-9 rounded-md bg-primary-tint text-primary flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">query_stats</span>
+            </div>
+            <div class="flex flex-col gap-0.5 min-w-0">
+              <span data-design-text-token="title-md" class="font-body text-title-md text-on-surface">Usage Access</span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant text-pretty">Per-app CPU, memory &amp; battery stats</span>
+            </div>
+          </div>
+          <button type="button" data-perm-btn data-granted="false" aria-pressed="false" class="shrink-0 px-gutter-md py-1.5 rounded-full bg-primary-tint text-primary hover:bg-primary hover:text-on-primary transition-colors duration-state-change">
+            <span data-design-text-token="label-sm" class="font-body text-label-sm">Allow</span>
+          </button>
+        </div>
+
+        <!-- 4. Draw Over Other Apps -->
+        <div class="p-gutter-md flex items-center justify-between gap-gutter-sm">
+          <div class="flex items-start gap-gutter-sm min-w-0">
+            <div class="w-9 h-9 rounded-md bg-primary-tint text-primary flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">picture_in_picture_alt</span>
+            </div>
+            <div class="flex flex-col gap-0.5 min-w-0">
+              <span data-design-text-token="title-md" class="font-body text-title-md text-on-surface">Draw Over Other Apps</span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant text-pretty">Required for floating telemetry window</span>
+            </div>
+          </div>
+          <button type="button" data-perm-btn data-granted="false" aria-pressed="false" class="shrink-0 px-gutter-md py-1.5 rounded-full bg-primary-tint text-primary hover:bg-primary hover:text-on-primary transition-colors duration-state-change">
+            <span data-design-text-token="label-sm" class="font-body text-label-sm">Allow</span>
+          </button>
+        </div>
+
+        <!-- 5. All Files Access -->
+        <div class="p-gutter-md flex items-center justify-between gap-gutter-sm">
+          <div class="flex items-start gap-gutter-sm min-w-0">
+            <div class="w-9 h-9 rounded-md bg-secondary-container text-on-secondary-container flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">folder_open</span>
+            </div>
+            <div class="flex flex-col gap-0.5 min-w-0">
+              <span data-design-text-token="title-md" class="font-body text-title-md text-on-surface">All Files Access</span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant text-pretty">Scan large files &amp; reclaimable cache</span>
+            </div>
+          </div>
+          <button type="button" data-perm-btn data-granted="false" aria-pressed="false" class="shrink-0 px-gutter-md py-1.5 rounded-full bg-primary-tint text-primary hover:bg-primary hover:text-on-primary transition-colors duration-state-change">
+            <span data-design-text-token="label-sm" class="font-body text-label-sm">Allow</span>
+          </button>
+        </div>
+
+        <!-- 6. Network Usage -->
+        <div class="p-gutter-md flex items-center justify-between gap-gutter-sm">
+          <div class="flex items-start gap-gutter-sm min-w-0">
+            <div class="w-9 h-9 rounded-md bg-secondary-container text-on-secondary-container flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">data_usage</span>
+            </div>
+            <div class="flex flex-col gap-0.5 min-w-0">
+              <span data-design-text-token="title-md" class="font-body text-title-md text-on-surface">Network Usage</span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant text-pretty">Read per-app Wi-Fi &amp; mobile bytes</span>
+            </div>
+          </div>
+          <button type="button" data-perm-btn data-granted="false" aria-pressed="false" class="shrink-0 px-gutter-md py-1.5 rounded-full bg-primary-tint text-primary hover:bg-primary hover:text-on-primary transition-colors duration-state-change">
+            <span data-design-text-token="label-sm" class="font-body text-label-sm">Allow</span>
+          </button>
+        </div>
+
+        <!-- 7. Shizuku Access -->
+        <div class="p-gutter-md flex items-center justify-between gap-gutter-sm">
+          <div class="flex items-start gap-gutter-sm min-w-0">
+            <div class="w-9 h-9 rounded-md bg-warning-container text-on-warning-container flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">terminal</span>
+            </div>
+            <div class="flex flex-col gap-0.5 min-w-0">
+              <span data-design-text-token="title-md" class="font-body text-title-md text-on-surface">Shizuku Access</span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant text-pretty">ADB-level process &amp; cache control</span>
+            </div>
+          </div>
+          <button type="button" data-perm-btn data-granted="false" aria-pressed="false" class="shrink-0 px-gutter-md py-1.5 rounded-full bg-primary-tint text-primary hover:bg-primary hover:text-on-primary transition-colors duration-state-change">
+            <span data-design-text-token="label-sm" class="font-body text-label-sm">Allow</span>
+          </button>
+        </div>
+
+        <!-- 8. Root Access -->
+        <div class="p-gutter-md flex items-center justify-between gap-gutter-sm">
+          <div class="flex items-start gap-gutter-sm min-w-0">
+            <div class="w-9 h-9 rounded-md bg-error-container text-on-error-container flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">admin_panel_settings</span>
+            </div>
+            <div class="flex flex-col gap-0.5 min-w-0">
+              <span data-design-text-token="title-md" class="font-body text-title-md text-on-surface">Root Access</span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant text-pretty">Kernel thermal sensors &amp; force stop</span>
+            </div>
+          </div>
+          <button type="button" data-perm-btn data-granted="false" aria-pressed="false" class="shrink-0 px-gutter-md py-1.5 rounded-full bg-primary-tint text-primary hover:bg-primary hover:text-on-primary transition-colors duration-state-change">
+            <span data-design-text-token="label-sm" class="font-body text-label-sm">Allow</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Privacy Note -->
+      <div class="bg-surface-container-low border border-outline-variant rounded-md px-gutter-md py-gutter-sm flex items-center gap-gutter-sm">
+        <span class="material-symbols-outlined text-on-surface-variant text-[18px] shrink-0" aria-hidden="true">shield_lock</span>
+        <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Zero cloud telemetry. All diagnostics stay on-device.</span>
+      </div>
+    </main>
+
+    <!-- Bottom Let's Go CTA -->
+    <footer class="pb-gutter-md pt-gutter-sm flex flex-col gap-gutter-sm">
+      <button id="lets-go-btn" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" onclick="window.location.href=&#39;../summary-dark/SummaryDark.html&#39;" class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-md rounded-full bg-primary text-on-primary hover:bg-primary-container transition-colors duration-state-change ease-state-change">
+        <span data-design-text-token="label-lg" class="font-body text-label-lg">Let&#39;s Go</span>
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_forward</span>
+      </button>
+    </footer>
+
+  </div>
+
+  <script>
+    const permButtons = document.querySelectorAll('[data-perm-btn]');
+    const permProgress = document.getElementById('perm-progress');
+
+    function updatePermCount() {
+      const granted = document.querySelectorAll('[data-perm-btn][data-granted="true"]').length;
+      permProgress.textContent = `${granted} of ${permButtons.length} granted`;
+    }
+
+    permButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const isGranted = btn.getAttribute('data-granted') === 'true';
+        const next = !isGranted;
+        btn.setAttribute('data-granted', String(next));
+        btn.setAttribute('aria-pressed', String(next));
+        const label = btn.querySelector('span');
+        if (next) {
+          btn.className = 'shrink-0 px-gutter-md py-1.5 rounded-full bg-success-container text-on-success-container transition-colors duration-state-change';
+          label.textContent = 'Granted';
+        } else {
+          btn.className = 'shrink-0 px-gutter-md py-1.5 rounded-full bg-primary-tint text-primary hover:bg-primary hover:text-on-primary transition-colors duration-state-change';
+          label.textContent = 'Allow';
+        }
+        updatePermCount();
+      });
+    });
+  </script>
+
+</body></html>
