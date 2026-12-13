@@ -1,8 +1,0 @@
-{
-  "appId": "com.sysmain.monitor",
-  "appName": "SYSMAIN",
-  "webDir": "dist",
-  "android": {
-    "allowMixedContent": true
-  }
-}

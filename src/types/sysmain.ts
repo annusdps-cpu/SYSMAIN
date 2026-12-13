@@ -205,6 +205,7 @@ export interface NativeBridgePayload {
   processes?: ProcessItem[];
   largeFiles?: LargeFileItem[];
   storageApps?: StorageAppItem[];
+  permissions?: Record<string, boolean>;
 }
 
 declare global {
@@ -213,6 +214,8 @@ declare global {
       getSnapshotJson?: () => string;
       forceStopPackage?: (pkg: string) => boolean;
       clearCache?: () => boolean;
+      requestPermission?: (permId: string) => boolean;
+      deleteFile?: (path: string) => boolean;
     };
   }
 }

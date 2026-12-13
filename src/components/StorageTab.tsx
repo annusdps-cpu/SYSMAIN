@@ -11,7 +11,13 @@ export const StorageTab: React.FC = () => {
     toggleLargeFileCheck,
     deleteCheckedLargeFiles,
     storageApps,
+    permissions,
+    togglePermission,
   } = useTelemetry();
+
+  const isApk = telemetry.source === 'native-bridge';
+  const allFilesGranted = permissions.find((p) => p.id === 'all-files')?.granted ?? false;
+  const usageAccessGranted = permissions.find((p) => p.id === 'usage-access')?.granted ?? false;
 
   const [selectedApp, setSelectedApp] = useState<StorageAppItem | null>(null);
 
@@ -157,9 +163,11 @@ export const StorageTab: React.FC = () => {
             </div>
           </div>
         ) : (
-          <div className="bg-surface-container-low border border-outline-variant rounded-md p-gutter-sm">
+          <div className="bg-surface-container-low border border-outline-variant rounded-md p-gutter-sm flex flex-col gap-gutter-xs">
             <p className="font-body text-body-sm text-on-surface-variant text-pretty">
-              Browsers only expose origin storage quota &amp; usage. Full <span className="font-mono">/storage/emulated/0</span> partitions and per-app disk usage require the Android APK with All Files Access.
+              {isApk
+                ? 'Reading internal storage breakdown...'
+                : <>Browsers only expose origin storage quota &amp; usage. Full <span className="font-mono">/storage/emulated/0</span> partitions and per-app disk usage require the Android APK.</>}
             </p>
           </div>
         )}
@@ -216,15 +224,35 @@ export const StorageTab: React.FC = () => {
           <div className="flex-1 min-w-0 flex items-baseline justify-between gap-gutter-sm">
             <span className="font-headline text-headline-md text-on-surface">Apps</span>
             <span className="font-mono text-mono-sm text-on-surface-variant tabular-nums">
-              {storageApps.length > 0 ? `${storageApps.length} apps` : 'APK Required'}
+              {storageApps.length > 0
+                ? `${storageApps.length} apps`
+                : isApk && !usageAccessGranted
+                  ? 'Grant Usage Access'
+                  : 'APK Required'}
             </span>
           </div>
         </summary>
 
         <div className="px-gutter-lg pb-gutter-lg pt-gutter-sm border-t border-outline-variant bg-surface-container-low flex flex-col gap-gutter-sm">
+          {isApk && !usageAccessGranted && (
+            <div className="bg-surface-container-lowest border border-outline-variant rounded-md p-gutter-sm flex items-center justify-between gap-gutter-sm">
+              <span className="font-body text-body-sm text-on-surface-variant">
+                Allow Usage Access for real per-app data &amp; cache sizes.
+              </span>
+              <button
+                type="button"
+                onClick={() => togglePermission('usage-access')}
+                className="shrink-0 px-gutter-md py-1.5 rounded-full bg-primary text-on-primary font-body text-label-sm"
+              >
+                Allow
+              </button>
+            </div>
+          )}
           {storageApps.length === 0 ? (
             <p className="font-body text-body-sm text-on-surface-variant py-gutter-xs">
-              Per-app storage sizes require the Android APK with Usage Access permission.
+              {isApk
+                ? 'Allow Usage Access to read per-app storage sizes.'
+                : 'Per-app storage sizes require the Android APK with Usage Access permission.'}
             </p>
           ) : (
             storageApps.map((app) => (
@@ -279,16 +307,43 @@ export const StorageTab: React.FC = () => {
               Large Files
             </span>
             <span className="font-mono text-mono-sm text-on-surface-variant tabular-nums">
-              {largeFiles.length > 0 ? `${largeFiles.length} items` : 'APK Required'}
+              {largeFiles.length > 0
+                ? `${largeFiles.length} items`
+                : isApk
+                  ? allFilesGranted
+                    ? '0 large files'
+                    : 'Grant Access'
+                  : 'APK Required'}
             </span>
           </div>
         </summary>
 
         <div className="px-gutter-lg pb-gutter-lg pt-gutter-sm border-t border-outline-variant bg-surface-container-low flex flex-col gap-gutter-sm">
           {largeFiles.length === 0 ? (
-            <p className="font-body text-body-sm text-on-surface-variant py-gutter-xs">
-              Scanning <span className="font-mono">/storage/emulated/0</span> for large files requires the Android APK with All Files Access.
-            </p>
+            isApk ? (
+              allFilesGranted ? (
+                <p className="font-body text-body-sm text-on-surface-variant py-gutter-xs">
+                  No files over 20 MB found under <span className="font-mono">/storage/emulated/0</span>.
+                </p>
+              ) : (
+                <div className="bg-surface-container-lowest border border-outline-variant rounded-md p-gutter-md flex items-center justify-between gap-gutter-sm">
+                  <p className="font-body text-body-sm text-on-surface-variant text-pretty">
+                    Allow All Files Access in Android Settings to scan <span className="font-mono">/storage/emulated/0</span> for large files.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => togglePermission('all-files')}
+                    className="shrink-0 px-gutter-md py-1.5 rounded-full bg-primary text-on-primary font-body text-label-sm"
+                  >
+                    Allow
+                  </button>
+                </div>
+              )
+            ) : (
+              <p className="font-body text-body-sm text-on-surface-variant py-gutter-xs">
+                Scanning <span className="font-mono">/storage/emulated/0</span> requires the installed Android APK.
+              </p>
+            )
           ) : (
             largeFiles.map((file) => (
               <label

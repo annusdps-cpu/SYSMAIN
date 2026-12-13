@@ -762,8 +762,28 @@ export function TelemetryProvider({ children }: { children: React.ReactNode }) {
       }
 
       if (native?.processes) setNativeProcesses(native.processes);
-      if (native?.largeFiles) setLargeFiles(native.largeFiles);
+      if (native?.largeFiles) {
+        setLargeFiles((prev) => {
+          const checkedSet = new Set(prev.filter((f) => f.checked).map((f) => f.path));
+          return native!.largeFiles!.map((f) => ({ ...f, checked: checkedSet.has(f.path) }));
+        });
+      }
       if (native?.storageApps) setStorageApps(native.storageApps);
+      if (native?.permissions) {
+        const nativePerms = native.permissions;
+        setPermissions((prev) => {
+          let changed = false;
+          const next = prev.map((p) => {
+            const val = nativePerms[p.id];
+            if (typeof val === 'boolean' && val !== p.granted) {
+              changed = true;
+              return { ...p, granted: val };
+            }
+            return p;
+          });
+          return changed ? next : prev;
+        });
+      }
 
       setTelemetry((prev) => {
         const cpuTotal = typeof native?.cpuTotal === 'number' ? Math.round(native.cpuTotal) : liveThreadLoad;
@@ -1047,6 +1067,11 @@ export function TelemetryProvider({ children }: { children: React.ReactNode }) {
   }, [operationMode, setOperationMode]);
 
   const togglePermission = useCallback((id: string) => {
+    if (window.SysmainNative?.requestPermission) {
+      window.SysmainNative.requestPermission(id);
+      return;
+    }
+
     if (id === 'notifications' && typeof Notification !== 'undefined' && Notification.permission === 'default') {
       Notification.requestPermission()
         .then((res) => {
@@ -1121,7 +1146,14 @@ export function TelemetryProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const deleteCheckedLargeFiles = useCallback(() => {
-    setLargeFiles((prev) => prev.filter((f) => !f.checked));
+    setLargeFiles((prev) => {
+      prev.forEach((f) => {
+        if (f.checked) {
+          window.SysmainNative?.deleteFile?.(f.path);
+        }
+      });
+      return prev.filter((f) => !f.checked);
+    });
   }, []);
 
   const updateFloatingPrefs = useCallback((patch: Partial<FloatingPrefs>) => {
