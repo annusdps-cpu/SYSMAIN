@@ -39,14 +39,18 @@ class FloatingOverlayService : Service() {
     private val ticker = object : Runnable {
         override fun run() {
             val snap = repository.sampleSnapshot()
-            val parts = ArrayList<String>(4)
-            if (showCpu) parts.add("CPU ${snap.cpuTotal}%")
-            if (showRam) parts.add(String.format(Locale.US, "RAM %.1fG", snap.ramUsedGb))
-            if (showNet) parts.add("NET ${snap.netDownKbps}K")
-            if (showBattery) parts.add("BAT ${snap.batteryPct}%")
+            val parts = ArrayList<String>(5)
+            if (showCpu) parts.add("CPU  ${snap.cpuTotal}%")
+            if (showRam) parts.add(String.format(Locale.US, "RAM  %.1f GB", snap.ramUsedGb))
+            if (showNet) parts.add("NET  ${snap.netDownKbps} KB/s")
+            val temp = snap.batteryTempC ?: snap.cpuTempC
+            if (temp != null) parts.add(String.format(Locale.US, "TMP  %.0f°C", temp))
+            if (showBattery) {
+                parts.add(snap.batteryWatts?.let { String.format(Locale.US, "PWR  %.1fW", it) } ?: "BAT  ${snap.batteryPct}%")
+            }
 
             statsView?.text = if (compactPill) {
-                parts.joinToString(" • ")
+                parts.joinToString(" | ").replace("  ", " ")
             } else {
                 parts.joinToString("\n")
             }
@@ -72,7 +76,7 @@ class FloatingOverlayService : Service() {
             showBattery = intent.getBooleanExtra("showBattery", true)
             compactPill = intent.getBooleanExtra("compactPill", false)
             snapToEdges = intent.getBooleanExtra("snapToEdges", true)
-            opacityPct = intent.getIntExtra("opacity", 88).coerceIn(40, 100)
+            opacityPct = intent.getIntExtra("opacity", 88).coerceIn(20, 100)
         }
 
         if (rootView == null) {
@@ -92,7 +96,7 @@ class FloatingOverlayService : Service() {
 
         val container = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(28, 18, 28, 18)
+            setPadding(24, 16, 24, 16)
         }
 
         val headerRow = LinearLayout(this).apply {
@@ -101,16 +105,16 @@ class FloatingOverlayService : Service() {
         }
 
         val title = TextView(this).apply {
-            text = "SYSMAIN"
+            text = "● SYSMAIN"
             textSize = 11f
             typeface = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD)
-            setTextColor(Color.parseColor("#60A5FA"))
+            setTextColor(Color.parseColor("#B3C5FF"))
         }
 
         val closeBtn = TextView(this).apply {
-            text = "  ✕"
+            text = "   ✕"
             textSize = 12f
-            setTextColor(Color.parseColor("#CBD5E1"))
+            setTextColor(Color.parseColor("#C8CBD8"))
             setOnClickListener { stopSelf() }
         }
 
@@ -121,7 +125,7 @@ class FloatingOverlayService : Service() {
             text = "Sampling..."
             textSize = 12f
             typeface = Typeface.MONOSPACE
-            setTextColor(Color.WHITE)
+            setTextColor(Color.parseColor("#E2E2EB"))
         }
 
         container.addView(headerRow)
@@ -181,11 +185,11 @@ class FloatingOverlayService : Service() {
     }
 
     private fun applyStyle() {
-        val alpha = ((opacityPct / 100f) * 255).roundToInt().coerceIn(80, 255)
+        val alpha = ((opacityPct / 100f) * 255).roundToInt().coerceIn(51, 255)
         val bg = GradientDrawable().apply {
-            cornerRadius = 28f
-            setColor(Color.argb(alpha, 15, 23, 42))
-            setStroke(2, Color.argb(140, 59, 130, 246))
+            cornerRadius = 32f
+            setColor(Color.argb(alpha, 24, 27, 36))
+            setStroke(2, Color.parseColor("#4F566B"))
         }
         rootView?.background = bg
         titleView?.visibility = if (compactPill) View.GONE else View.VISIBLE

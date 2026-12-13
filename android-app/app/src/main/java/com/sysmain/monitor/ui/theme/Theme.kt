@@ -23,101 +23,144 @@ data class SysmainSemanticColors(
     val warningContainer: Color,
     val onWarningContainer: Color,
     val primaryTint: Color,
-    val chartGrid: Color,
+    val gridLine: Color,
+    val chartAxis: Color,
+    val chartText: Color,
+    val chartCpuArea: Color,
+    val chartBatArea: Color,
+    val chartBatDischargeArea: Color,
     val isDark: Boolean
 )
 
 private val LightSemantic = SysmainSemanticColors(
-    success = Color(0xFF137333),
-    successContainer = Color(0xFFE6F4EA),
-    onSuccessContainer = Color(0xFF0D652D),
-    warning = Color(0xFFB06000),
-    warningContainer = Color(0xFFFEF7E0),
-    onWarningContainer = Color(0xFF8A4B00),
-    primaryTint = Color(0xFFE8F0FE),
-    chartGrid = Color(0xFFE2E8F0),
+    success = Color(0xFF006D30),
+    successContainer = Color(0xFF95F8A7),
+    onSuccessContainer = Color(0xFF00210A),
+    warning = Color(0xFFB56100),
+    warningContainer = Color(0xFFFFEDE3),
+    onWarningContainer = Color(0xFF4D2600),
+    primaryTint = Color(0xFFDBE1FF),
+    gridLine = Color(0xFFEDEDF7),
+    chartAxis = Color(0xFFC3C6D5),
+    chartText = Color(0xFF434653),
+    chartCpuArea = Color(0xFFDBE1FF),
+    chartBatArea = Color(0xFF95F8A7),
+    chartBatDischargeArea = Color(0xFFFFEDE3),
     isDark = false
 )
 
 private val DarkSemantic = SysmainSemanticColors(
-    success = Color(0xFF81C995),
-    successContainer = Color(0xFF123524),
-    onSuccessContainer = Color(0xFFA8DAB5),
-    warning = Color(0xFFFDD663),
-    warningContainer = Color(0xFF3A2A0A),
-    onWarningContainer = Color(0xFFFDE293),
-    primaryTint = Color(0xFF1A2B45),
-    chartGrid = Color(0xFF283244),
+    success = Color(0xFF7FDA90),
+    successContainer = Color(0xFF005323),
+    onSuccessContainer = Color(0xFF9BF7AA),
+    warning = Color(0xFFFFB77E),
+    warningContainer = Color(0xFF6E3900),
+    onWarningContainer = Color(0xFFFFDCC3),
+    primaryTint = Color(0xFF1E2D56),
+    gridLine = Color(0xFF24262E),
+    chartAxis = Color(0xFF434653),
+    chartText = Color(0xFFC3C6D5),
+    chartCpuArea = Color(0xFF1E2D56),
+    chartBatArea = Color(0xFF005323),
+    chartBatDischargeArea = Color(0xFF6E3900),
     isDark = true
 )
 
 val LocalSysmainColors = staticCompositionLocalOf { LightSemantic }
 
 private val LightColorScheme = lightColorScheme(
-    primary = Color(0xFF1A73E8),
-    onPrimary = Color.White,
-    primaryContainer = Color(0xFF1557B0),
-    secondary = Color(0xFF007B83),
-    onSecondary = Color.White,
-    secondaryContainer = Color(0xFFE0F7FA),
-    onSecondaryContainer = Color(0xFF004D54),
-    tertiary = Color(0xFF7B1FA2),
-    background = Color(0xFFF4F6F9),
-    surface = Color(0xFFF8FAFC),
+    primary = Color(0xFF0040A8),
+    onPrimary = Color(0xFFFFFFFF),
+    primaryContainer = Color(0xFF2B59C3),
+    onPrimaryContainer = Color(0xFFD0DAFF),
+    secondary = Color(0xFF006A63),
+    onSecondary = Color(0xFFFFFFFF),
+    secondaryContainer = Color(0xFF99EFE5),
+    onSecondaryContainer = Color(0xFF006F67),
+    tertiary = Color(0xFF703A00),
+    onTertiary = Color(0xFFFFFFFF),
+    tertiaryContainer = Color(0xFF934E00),
+    onTertiaryContainer = Color(0xFFFFD2B1),
+    background = Color(0xFFFAF8FF),
+    onBackground = Color(0xFF1A1B22),
+    surface = Color(0xFFFAF8FF),
     surfaceContainerLowest = Color(0xFFFFFFFF),
-    surfaceContainerLow = Color(0xFFF1F5F9),
-    surfaceContainer = Color(0xFFE8EEF5),
-    surfaceContainerHigh = Color(0xFFDCE4EE),
-    onSurface = Color(0xFF0F172A),
-    onSurfaceVariant = Color(0xFF475569),
-    outline = Color(0xFF94A3B8),
-    outlineVariant = Color(0xFFE2E8F0),
-    error = Color(0xFFD93025),
-    onError = Color.White,
-    errorContainer = Color(0xFFFCE8E6),
-    onErrorContainer = Color(0xFFA50E0E)
+    surfaceContainerLow = Color(0xFFF3F3FC),
+    surfaceContainer = Color(0xFFEDEDF7),
+    surfaceContainerHigh = Color(0xFFE8E7F1),
+    surfaceContainerHighest = Color(0xFFE2E2EB),
+    onSurface = Color(0xFF1A1B22),
+    surfaceVariant = Color(0xFFE0E2F1),
+    onSurfaceVariant = Color(0xFF434653),
+    outline = Color(0xFF747684),
+    outlineVariant = Color(0xFFC3C6D5),
+    error = Color(0xFFBA1A1A),
+    onError = Color(0xFFFFFFFF),
+    errorContainer = Color(0xFFFFDAD5),
+    onErrorContainer = Color(0xFF930009)
 )
 
 private val DarkColorScheme = darkColorScheme(
-    primary = Color(0xFF60A5FA),
-    onPrimary = Color(0xFF0B192E),
-    primaryContainer = Color(0xFF1E3A5F),
-    secondary = Color(0xFF4DD0E1),
-    onSecondary = Color(0xFF052429),
-    secondaryContainer = Color(0xFF0E343B),
-    onSecondaryContainer = Color(0xFFB2EBF2),
-    tertiary = Color(0xFFCE93D8),
-    background = Color(0xFF0B0F17),
-    surface = Color(0xFF0F141E),
-    surfaceContainerLowest = Color(0xFF161D2B),
-    surfaceContainerLow = Color(0xFF121824),
-    surfaceContainer = Color(0xFF1C2434),
-    surfaceContainerHigh = Color(0xFF242E42),
-    onSurface = Color(0xFFF1F5F9),
-    onSurfaceVariant = Color(0xFF94A3B8),
-    outline = Color(0xFF475569),
-    outlineVariant = Color(0xFF232C3D),
-    error = Color(0xFFF28B82),
-    onError = Color(0xFF3C0A07),
-    errorContainer = Color(0xFF441614),
-    onErrorContainer = Color(0xFFF6AEA9)
+    primary = Color(0xFFB3C5FF),
+    onPrimary = Color(0xFF002A76),
+    primaryContainer = Color(0xFF0040A8),
+    onPrimaryContainer = Color(0xFF9DB5FF),
+    secondary = Color(0xFF84D5CC),
+    onSecondary = Color(0xFF003733),
+    secondaryContainer = Color(0xFF006861),
+    onSecondaryContainer = Color(0xFF92E3DA),
+    tertiary = Color(0xFFFFB77E),
+    onTertiary = Color(0xFF4D2600),
+    tertiaryContainer = Color(0xFF703A00),
+    onTertiaryContainer = Color(0xFFF3A666),
+    background = Color(0xFF0D0F14),
+    onBackground = Color(0xFFE2E2EB),
+    surface = Color(0xFF0D0F14),
+    surfaceContainerLowest = Color(0xFF181B24),
+    surfaceContainerLow = Color(0xFF212531),
+    surfaceContainer = Color(0xFF2A2F3E),
+    surfaceContainerHigh = Color(0xFF323849),
+    surfaceContainerHighest = Color(0xFF3C4356),
+    onSurface = Color(0xFFE2E2EB),
+    surfaceVariant = Color(0xFF4F566B),
+    onSurfaceVariant = Color(0xFFC8CBD8),
+    outline = Color(0xFF8E95AA),
+    outlineVariant = Color(0xFF4F566B),
+    error = Color(0xFFFFB4AB),
+    onError = Color(0xFF690004),
+    errorContainer = Color(0xFF930009),
+    onErrorContainer = Color(0xFFFFDAD5)
 )
 
 private val SysmainTypography = Typography(
-    headlineLarge = TextStyle(fontSize = 20.sp, fontWeight = FontWeight.Bold, letterSpacing = (-0.3).sp),
-    headlineMedium = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.SemiBold),
-    titleMedium = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.Medium),
-    bodyMedium = TextStyle(fontSize = 13.sp, fontWeight = FontWeight.Normal),
-    bodySmall = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.Normal),
-    labelLarge = TextStyle(fontSize = 13.sp, fontWeight = FontWeight.SemiBold),
-    labelMedium = TextStyle(fontSize = 11.sp, fontWeight = FontWeight.Medium),
-    labelSmall = TextStyle(fontSize = 10.sp, fontWeight = FontWeight.Medium, fontFamily = FontFamily.Monospace)
+    displaySmall = TextStyle(fontSize = 28.sp, lineHeight = 34.sp, letterSpacing = (-0.25).sp, fontWeight = FontWeight.Bold),
+    headlineLarge = TextStyle(fontSize = 24.sp, lineHeight = 30.sp, letterSpacing = (-0.2).sp, fontWeight = FontWeight.Bold),
+    headlineMedium = TextStyle(fontSize = 18.sp, lineHeight = 24.sp, fontWeight = FontWeight.SemiBold),
+    titleMedium = TextStyle(fontSize = 15.sp, lineHeight = 20.sp, fontWeight = FontWeight.SemiBold),
+    bodyMedium = TextStyle(fontSize = 14.sp, lineHeight = 20.sp, fontWeight = FontWeight.Normal),
+    bodySmall = TextStyle(fontSize = 12.sp, lineHeight = 16.sp, letterSpacing = 0.1.sp, fontWeight = FontWeight.Medium),
+    labelLarge = TextStyle(fontSize = 13.sp, lineHeight = 18.sp, letterSpacing = 0.2.sp, fontWeight = FontWeight.SemiBold),
+    labelMedium = TextStyle(fontSize = 11.sp, lineHeight = 14.sp, letterSpacing = 0.3.sp, fontWeight = FontWeight.SemiBold),
+    labelSmall = TextStyle(fontSize = 11.sp, lineHeight = 14.sp, letterSpacing = 0.3.sp, fontWeight = FontWeight.SemiBold)
 )
 
-val MonoTextStyle = TextStyle(
+val MonoMdStyle = TextStyle(
+    fontSize = 13.sp,
+    lineHeight = 18.sp,
+    fontWeight = FontWeight.SemiBold,
     fontFamily = FontFamily.Monospace,
     fontFeatureSettings = "tnum"
 )
+
+val MonoSmStyle = TextStyle(
+    fontSize = 11.sp,
+    lineHeight = 15.sp,
+    fontWeight = FontWeight.Medium,
+    fontFamily = FontFamily.Monospace,
+    fontFeatureSettings = "tnum"
+)
+
+val MonoTextStyle = MonoSmStyle
 
 @Composable
 fun SysmainTheme(

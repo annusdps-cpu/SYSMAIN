@@ -671,14 +671,14 @@ class TelemetryRepository(private val context: Context) {
 
         val apps = runCatching { pm.getInstalledApplications(0) }.getOrDefault(emptyList())
         val storagePairs = ArrayList<Pair<Long, StorageAppItem>>()
-        val procPairs = ArrayList<Pair<Long, ProcessItem>>()
+        val userProcPairs = ArrayList<Pair<Long, ProcessItem>>()
+        val sysProcPairs = ArrayList<Pair<Long, ProcessItem>>()
         var totalAppsBytes = 0L
         var totalCacheBytes = 0L
 
         for (app in apps) {
             val isSystem = (app.flags and ApplicationInfo.FLAG_SYSTEM) != 0
             val isSelf = app.packageName == context.packageName
-            if (isSystem && !isSelf) continue
 
             val label = runCatching { pm.getApplicationLabel(app).toString() }.getOrDefault(app.packageName)
             val version = runCatching {
@@ -688,56 +688,72 @@ class TelemetryRepository(private val context: Context) {
             var appBytes = 0L
             var dataBytes = 0L
             var cacheBytes = 0L
-            if (usageGranted && ssm != null) {
-                runCatching {
-                    val stats = ssm.queryStatsForPackage(StorageManager.UUID_DEFAULT, app.packageName, Process.myUserHandle())
-                    appBytes = stats.appBytes
-                    dataBytes = stats.dataBytes
-                    cacheBytes = stats.cacheBytes
+            if (!isSystem || isSelf) {
+                if (usageGranted && ssm != null) {
+                    runCatching {
+                        val stats = ssm.queryStatsForPackage(StorageManager.UUID_DEFAULT, app.packageName, Process.myUserHandle())
+                        appBytes = stats.appBytes
+                        dataBytes = stats.dataBytes
+                        cacheBytes = stats.cacheBytes
+                    }
                 }
-            }
-            if (appBytes == 0L && app.publicSourceDir != null) {
+                if (appBytes == 0L && app.publicSourceDir != null) {
+                    appBytes = runCatching { File(app.publicSourceDir).length() }.getOrDefault(0L)
+                }
+
+                val totalBytes = appBytes + dataBytes
+                totalAppsBytes += totalBytes
+                totalCacheBytes += cacheBytes
+
+                storagePairs.add(
+                    totalBytes to StorageAppItem(
+                        name = label,
+                        packageName = app.packageName,
+                        totalBytes = totalBytes,
+                        appSize = formatBytes(appBytes),
+                        userData = if (usageGranted) formatBytes(max(0L, dataBytes - cacheBytes)) else "Usage Access Req.",
+                        cache = if (usageGranted) formatBytes(cacheBytes) else "Usage Access Req.",
+                        total = formatBytes(totalBytes)
+                    )
+                )
+            } else if (app.publicSourceDir != null) {
                 appBytes = runCatching { File(app.publicSourceDir).length() }.getOrDefault(0L)
             }
 
-            val totalBytes = appBytes + dataBytes
-            totalAppsBytes += totalBytes
-            totalCacheBytes += cacheBytes
-
-            storagePairs.add(
-                totalBytes to StorageAppItem(
-                    name = label,
-                    packageName = app.packageName,
-                    totalBytes = totalBytes,
-                    appSize = formatBytes(appBytes),
-                    userData = if (usageGranted) formatBytes(max(0L, dataBytes - cacheBytes)) else "Usage Access Req.",
-                    cache = if (usageGranted) formatBytes(cacheBytes) else "Usage Access Req.",
-                    total = formatBytes(totalBytes)
-                )
-            )
-
             val fgMs = fgMap[app.packageName] ?: 0L
             val uptimeStr = if (isSelf) "Active" else if (fgMs > 0L) "${max(1L, fgMs / 60000L)}m today" else "Installed"
-            procPairs.add(
-                (if (isSelf) Long.MAX_VALUE else fgMs) to ProcessItem(
-                    id = app.packageName,
-                    name = if (isSelf) "$label (Self)" else label,
-                    packageName = app.packageName,
-                    uid = app.uid,
-                    isSystem = isSystem,
-                    ramMb = ((totalBytes / (1024.0 * 1024.0)) * 0.1).roundToInt().coerceAtLeast(1),
-                    statusLabel = if (isSelf) "Active Native" else if (fgMs > 0L) "Recent" else "Installed",
-                    isActive = isSelf || fgMs > 0L,
-                    uptime = uptimeStr,
-                    version = version,
-                    canForceStop = !isSelf,
-                    isSelf = isSelf
-                )
+            val approxRamMb = if (isSelf) {
+                24
+            } else {
+                (((appBytes + dataBytes) / (1024.0 * 1024.0)) * 0.12).roundToInt().coerceIn(8, 512)
+            }
+            val item = ProcessItem(
+                id = app.packageName,
+                name = if (isSelf) "$label (Self)" else label,
+                packageName = app.packageName,
+                uid = app.uid,
+                isSystem = isSystem,
+                ramMb = approxRamMb,
+                statusLabel = if (isSelf) "Active Native" else if (isSystem) "Protected" else if (fgMs > 0L) "Active" else "Idle",
+                isActive = isSelf || fgMs > 0L,
+                uptime = uptimeStr,
+                version = version,
+                canForceStop = !isSelf && !isSystem,
+                isSelf = isSelf
             )
+            if (isSystem) {
+                if (fgMs > 0L || sysProcPairs.size < 20) {
+                    sysProcPairs.add(fgMs to item)
+                }
+            } else {
+                userProcPairs.add((if (isSelf) Long.MAX_VALUE else fgMs) to item)
+            }
         }
 
         cachedStorageApps = storagePairs.sortedByDescending { it.first }.take(40).map { it.second }
-        cachedProcesses = procPairs.sortedByDescending { it.first }.take(40).map { it.second }
+        val topUser = userProcPairs.sortedByDescending { it.first }.take(35).map { it.second }
+        val topSys = sysProcPairs.sortedByDescending { it.first }.take(20).map { it.second }
+        cachedProcesses = topUser + topSys
         cachedAppsTotalGb = totalAppsBytes / GB
         cachedAppsCacheGb = totalCacheBytes / GB
     }

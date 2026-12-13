@@ -11,6 +11,7 @@ import com.sysmain.monitor.data.AppRoute
 import com.sysmain.monitor.data.FloatingPrefs
 import com.sysmain.monitor.data.MainTab
 import com.sysmain.monitor.data.NetUnit
+import com.sysmain.monitor.data.OperationMode
 import com.sysmain.monitor.data.SysmainUiState
 import com.sysmain.monitor.data.TelemetryRepository
 import com.sysmain.monitor.data.TempUnit
@@ -78,6 +79,7 @@ class SysmainViewModel(application: Application) : AndroidViewModel(application)
         val theme = ThemePreference.entries.getOrElse(prefs.getInt("theme", 0)) { ThemePreference.AUTO }
         val temp = TempUnit.entries.getOrElse(prefs.getInt("temp", 0)) { TempUnit.C }
         val net = NetUnit.entries.getOrElse(prefs.getInt("net", 0)) { NetUnit.KBPS }
+        val opMode = OperationMode.entries.getOrElse(prefs.getInt("op_mode", 0)) { OperationMode.NATIVE }
         val keepScreen = prefs.getBoolean("keep_screen", false)
         val fp = FloatingPrefs(
             showCpu = prefs.getBoolean("fp_cpu", true),
@@ -93,6 +95,7 @@ class SysmainViewModel(application: Application) : AndroidViewModel(application)
             themePreference = theme,
             tempUnit = temp,
             netUnit = net,
+            operationMode = opMode,
             keepScreenOn = keepScreen,
             floatingPrefs = fp,
             permissions = repository.readPermissions()
@@ -130,6 +133,11 @@ class SysmainViewModel(application: Application) : AndroidViewModel(application)
         _uiState.update { it.copy(themePreference = pref) }
     }
 
+    fun toggleTheme(currentlyDark: Boolean) {
+        val next = if (currentlyDark) ThemePreference.LIGHT else ThemePreference.DARK
+        setThemePreference(next)
+    }
+
     fun setTempUnit(unit: TempUnit) {
         prefs.edit().putInt("temp", unit.ordinal).apply()
         _uiState.update { it.copy(tempUnit = unit) }
@@ -138,6 +146,16 @@ class SysmainViewModel(application: Application) : AndroidViewModel(application)
     fun setNetUnit(unit: NetUnit) {
         prefs.edit().putInt("net", unit.ordinal).apply()
         _uiState.update { it.copy(netUnit = unit) }
+    }
+
+    fun setOperationMode(mode: OperationMode) {
+        prefs.edit().putInt("op_mode", mode.ordinal).apply()
+        _uiState.update { it.copy(operationMode = mode) }
+    }
+
+    fun toggleOperationMode() {
+        val next = if (_uiState.value.operationMode == OperationMode.NATIVE) OperationMode.SHIZUKU_FULL else OperationMode.NATIVE
+        setOperationMode(next)
     }
 
     fun setKeepScreenOn(enabled: Boolean) {
@@ -234,6 +252,17 @@ class SysmainViewModel(application: Application) : AndroidViewModel(application)
             repository.forceStopBackground(packageName)
             _uiState.update { state ->
                 state.copy(processes = state.processes.filterNot { it.packageName == packageName && !it.isSelf })
+            }
+        }
+    }
+
+    fun boostSelectedProcesses(packageNames: List<String>) {
+        if (packageNames.isEmpty()) return
+        val targets = packageNames.toSet()
+        viewModelScope.launch(Dispatchers.IO) {
+            targets.forEach { pkg -> repository.forceStopBackground(pkg) }
+            _uiState.update { state ->
+                state.copy(processes = state.processes.filterNot { targets.contains(it.packageName) && !it.isSelf })
             }
         }
     }

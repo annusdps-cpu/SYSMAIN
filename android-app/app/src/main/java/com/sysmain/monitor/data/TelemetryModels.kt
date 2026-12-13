@@ -167,12 +167,18 @@ data class TelemetrySnapshot(
     val deviceInfo: DeviceInfoSnapshot = DeviceInfoSnapshot()
 )
 
+enum class OperationMode(val label: String) {
+    NATIVE("Native"),
+    SHIZUKU_FULL("Shizuku full")
+}
+
 data class SysmainUiState(
     val route: AppRoute = AppRoute.WELCOME,
     val activeTab: MainTab = MainTab.SUMMARY,
     val themePreference: ThemePreference = ThemePreference.AUTO,
     val tempUnit: TempUnit = TempUnit.C,
     val netUnit: NetUnit = NetUnit.KBPS,
+    val operationMode: OperationMode = OperationMode.NATIVE,
     val keepScreenOn: Boolean = false,
     val floatingInAppVisible: Boolean = false,
     val systemOverlayRunning: Boolean = false,
