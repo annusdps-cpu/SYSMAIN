@@ -964,6 +964,23 @@ export function TelemetryProvider({ children }: { children: React.ReactNode }) {
     setRouteState(previousRoute === route ? 'dashboard' : previousRoute);
   }, [route, previousRoute]);
 
+  // Hardware Back from SysmainWebActivity. Return true when the SPA consumed it;
+  // returning false lets the activity close.
+  useEffect(() => {
+    window.__sysmainBack = () => {
+      if (route === 'dashboard' && activeTab !== 'summary') {
+        setActiveTab('summary');
+        return true;
+      }
+      if (route === 'dashboard') return false;
+      goBack();
+      return true;
+    };
+    return () => {
+      delete window.__sysmainBack;
+    };
+  }, [route, activeTab, setActiveTab, goBack]);
+
   const completeOnboarding = useCallback(() => {
     try {
       localStorage.setItem('sysmain_onboarded', 'true');

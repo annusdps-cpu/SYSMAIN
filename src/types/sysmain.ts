@@ -214,5 +214,11 @@ declare global {
       forceStopPackage?: (pkg: string) => boolean;
       clearCache?: () => boolean;
     };
+    /**
+     * Hardware Back hook, installed by the SPA and called from
+     * `SysmainWebActivity`. Return `true` when the SPA handled the press
+     * (navigated back, closed settings, reset to the Summary tab).
+     */
+    __sysmainBack?: () => boolean;
   }
 }
